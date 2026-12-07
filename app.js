@@ -4,12 +4,12 @@ let saved={};try{saved=JSON.parse(localStorage.getItem(key)||'{}')||{}}catch{}
 let owned=saved.owned&&typeof saved.owned==='object'?{...saved.owned}:{};
 if(!saved.version&&owned.kirby){if(owned.kirby>1)owned.kirby--;else delete owned.kirby;}
 let targetCard=CARDS.some(c=>c.id===saved.targetCard&&!owned[c.id])?saved.targetCard:null;
-let hint=saved.hint!==false,coach=saved.coach===true,screen='play',dexSeries='all',rewardSeries=(SERIES[saved.rewardSeries]?saved.rewardSeries:'all'),timer=0,animate=[],modal=$('modal');
+let hint=saved.hint!==false,coach=saved.coach===true,localCoach=saved.localCoach!==false,screen='play',dexSeries='all',rewardSeries=(SERIES[saved.rewardSeries]?saved.rewardSeries:'all'),timer=0,animate=[],modal=$('modal');
 function fresh(mode='solo',level=0){return {mode,level,b:E.initial(),turn:1,last:-1,pass:0,done:false,rewards:[],pendingRewards:0,history:[]}}
 let s=saved.game&&Array.isArray(saved.game.b)&&saved.game.b.length===64&&Array.isArray(saved.game.history)?saved.game:fresh();
 let normalGame=null,practiceGame=null,normalOptions=null;
 const practicing=()=>normalGame!==null;
-function store(){if(practicing())return;try{localStorage.setItem(key,JSON.stringify({version:saveVersion,owned,hint,coach,rewardSeries,targetCard,game:s}))}catch{}}
+function store(){if(practicing())return;try{localStorage.setItem(key,JSON.stringify({version:saveVersion,owned,hint,coach,localCoach,rewardSeries,targetCard,game:s}))}catch{}}
 function color(p){return p===1?'くろ':'しろ'}
 function human(){return s.mode==='local'||s.turn===1}
 function coordinate(i){return 'ABCDEFGH'[i%8]+((i>>3)+1)}
@@ -86,9 +86,10 @@ function suggest(opts){
 }
 function render(){
  const c=E.count(s.b),myTurn=human(),opts=myTurn&&!s.done?E.moves(s.b,s.turn):[],legal=new Set(opts.map(m=>m.i));
- const a=coach&&s.mode==='solo'?suggest(opts):null;
- $('lesson').hidden=!a;if(a)$('lesson').textContent='★ '+coordinate(a.i)+'　'+a.reason;
- $('coach').checked=coach;$('coach-wrap').hidden=s.mode==='local';
+ const localMode=s.mode==='local';
+ const a=(localMode?localCoach&&s.turn===1:coach)?suggest(opts):null;
+ $('lesson').hidden=!a;if(a)$('lesson').textContent=(localMode?'くろの おすすめ　':'')+'★ '+coordinate(a.i)+'　'+a.reason;
+ $('coach').checked=localMode?localCoach:coach;$('coach-label').textContent=localMode?'くろの おすすめの手':'おすすめの手と そのわけ';
  $('black').textContent=c.black;$('white').textContent=c.white;
  $('black-label').textContent=s.mode==='solo'?'あなた':'くろ';$('white-label').textContent=s.mode==='solo'?'CPU':'しろ';
  $('score-black').classList.toggle('active',!s.done&&s.turn===1);$('score-white').classList.toggle('active',!s.done&&s.turn===-1);
@@ -155,9 +156,9 @@ function togglePractice(){
  clearTimeout(timer);animate=[];
  if(practicing()){
    practiceGame=s;s=normalGame;normalGame=null;
-   ({hint,coach}=normalOptions);normalOptions=null;
+   ({hint,coach,localCoach}=normalOptions);normalOptions=null;
  }else{
-   normalOptions={hint,coach};normalGame=s;s=practiceGame||fresh(s.mode,s.level);
+   normalOptions={hint,coach,localCoach};normalGame=s;s=practiceGame||fresh(s.mode,s.level);
  }
  render();scheduleCpu();
 }
@@ -168,7 +169,7 @@ function resetAll(){
    const msg=$('reset-error');msg.textContent='このブラウザでは セーブを 消せなかったよ。';return;
  }
  clearTimeout(timer);saved={};normalGame=null;practiceGame=null;normalOptions=null;
- owned={};targetCard=null;rewardSeries='all';hint=true;coach=false;dexSeries='all';
+ owned={};targetCard=null;rewardSeries='all';hint=true;coach=false;localCoach=true;dexSeries='all';
  animate=[];s=fresh();close();show('play');
 }
 function confirmReset(){
@@ -196,7 +197,7 @@ window.addEventListener('storage',e=>{if(e.key===key&&e.newValue===null){clearTi
 $('solo').onclick=()=>change('solo',s.level);$('local').onclick=()=>change('local',s.level);$('level').onchange=e=>change('solo',Number(e.target.value));
 $('play-tab').onclick=()=>show('play');$('collect-tab').onclick=()=>show('collection');$('undo').onclick=undo;$('result').onclick=showResult;
 $('restart').onclick=()=>{if(s.done||!s.history.length){reset();return}dialog('<h2>はじめから やりなおす？</h2><p>いまの たいせんは リセットされるよ。ずかんは そのまま。</p><div class="dialog-actions"><button id="continue">つづける</button><button class="primary" id="try-again">やりなおす</button></div>');$('continue').onclick=close;$('try-again').onclick=()=>{close();reset()}};
-$('clear-target').onclick=()=>{targetCard=null;store();render()};$('reward-series').onchange=e=>{rewardSeries=e.target.value;if(targetCard&&card(targetCard).series!==rewardSeries)targetCard=null;store();render()};$('hint').onchange=e=>{hint=e.target.checked;store();render()};$('coach').onchange=e=>{coach=e.target.checked;store();render()};
+$('clear-target').onclick=()=>{targetCard=null;store();render()};$('reward-series').onchange=e=>{rewardSeries=e.target.value;if(targetCard&&card(targetCard).series!==rewardSeries)targetCard=null;store();render()};$('hint').onchange=e=>{hint=e.target.checked;store();render()};$('coach').onchange=e=>{if(s.mode==='local')localCoach=e.target.checked;else coach=e.target.checked;store();render()};
 $('help').onclick=()=>{dialog('<h2>あそびかた</h2><ul><li>くろから スタート。あいての いしを はさむと ひっくりかえるよ。</li><li>おける ばしょが なければ パス。ふたりとも おけなくなったら おしまい。</li><li>さいごに いしの かずが おおいほうの かち。</li><li>さいごまで あそぶと カード１まい。CPUに かつと もう１まい。</li><li>ずかんの シルエットから、ほしい カードを １まい ねらえるよ。</li></ul><div class="dialog-actions"><button class="primary" id="help-close">わかった！</button></div>');$('help-close').onclick=close};
 render();scheduleCpu();
 if(saved.version!==saveVersion)store();
