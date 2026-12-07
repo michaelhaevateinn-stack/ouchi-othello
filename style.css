@@ -19,3 +19,13 @@
 #reset-error{color:#9e2525;font-weight:700}
 #reset-error:empty{display:none}
 .dialog-actions button.danger{color:#fff;background:#9e2525;border-color:#9e2525}
+
+/* Latest rewards stay at the top without pushing the series shelves off-screen. */
+.recent-shelf{margin:13px 0 0;padding:10px;border:1px solid #dec486;border-radius:13px;background:#fff6de}
+.recent-shelf h3{margin:0 0 7px;color:#54401d;font-size:1rem}
+.recent-cards{display:flex;gap:7px;overflow-x:auto;padding:2px 1px 6px;scroll-snap-type:x proximity}
+.recent-cards .card{flex:0 0 clamp(90px,28%,115px);scroll-snap-align:start}
+.card.is-new{border-color:#b67918;box-shadow:inset 0 0 0 1px #b67918}
+.card-new,.nav-new{background:#963e1c!important;color:#fff!important;border-radius:6px;padding:2px 5px;font-size:.67rem;font-weight:900;line-height:1.2}
+.card-new{position:absolute;top:23px;left:4px;z-index:1}
+.nav-new:not([hidden]){display:inline-block;vertical-align:middle}

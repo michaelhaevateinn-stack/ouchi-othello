@@ -7,15 +7,26 @@ let targetCard=CARDS.some(c=>c.id===saved.targetCard&&!owned[c.id])?saved.target
 let hint=saved.hint!==false,coach=saved.coach===true,localCoach=saved.localCoach!==false,screen='play',dexSeries='all',rewardSeries=(SERIES[saved.rewardSeries]?saved.rewardSeries:'all'),timer=0,animate=[],modal=$('modal');
 function fresh(mode='solo',level=0){return {mode,level,b:E.initial(),turn:1,last:-1,pass:0,done:false,rewards:[],pendingRewards:0,history:[]}}
 let s=saved.game&&Array.isArray(saved.game.b)&&saved.game.b.length===64&&Array.isArray(saved.game.history)?saved.game:fresh();
+// Older saves only retain the last match's rewards, not the full acquisition history.
+const ownedIds=ids=>[...new Set(Array.isArray(ids)?ids:[])].filter(id=>owned[id]&&card(id));
+let recent=ownedIds(saved.recent??(Array.isArray(s.rewards)?s.rewards.slice().reverse():[]));
+let newCards=new Set(ownedIds(saved.newCards??recent));
 let normalGame=null,practiceGame=null,normalOptions=null;
 const practicing=()=>normalGame!==null;
-function store(){if(practicing())return;try{localStorage.setItem(key,JSON.stringify({version:saveVersion,owned,hint,coach,localCoach,rewardSeries,targetCard,game:s}))}catch{}}
+function store(){if(practicing())return;try{localStorage.setItem(key,JSON.stringify({version:saveVersion,owned,recent,newCards:[...newCards],hint,coach,localCoach,rewardSeries,targetCard,game:s}))}catch{}}
 function color(p){return p===1?'くろ':'しろ'}
 function human(){return s.mode==='local'||s.turn===1}
 function coordinate(i){return 'ABCDEFGH'[i%8]+((i>>3)+1)}
 function card(id){return CARDS.find(c=>c.id===id)}
 function remaining(series='all'){return CARDS.filter(c=>!owned[c.id]&&(series==='all'||c.series===series))}
-function reward(series){const pool=remaining(series);const c=pool[Math.floor(Math.random()*pool.length)];if(!c)return null;owned[c.id]=1;return c.id}
+function collect(id){
+ owned[id]=1;recent=[id,...recent.filter(other=>other!==id)];newCards.add(id);
+}
+function renderNewBadge(){
+ const badge=$('nav-new');badge.hidden=!newCards.size;
+ badge.setAttribute('aria-label','新しいカード '+newCards.size+'枚');
+}
+function reward(series){const pool=remaining(series);const c=pool[Math.floor(Math.random()*pool.length)];if(!c)return null;collect(c.id);return c.id}
 function rewardOptions(selected='all'){
  const choices=[['all','おまかせ'],...Object.entries(SERIES).map(([k,v])=>[k,v[0]])];
  return choices.map(([k,name])=>{const n=remaining(k).length;return '<option value="'+k+'" '+(selected===k?'selected ':'')+(n||k==='all'?'':'disabled')+'>'+name+(k==='all'?'':n?'（のこり '+n+'）':'（コンプリート）')+'</option>'}).join('');
@@ -37,7 +48,7 @@ function apply(m){
  if(s.done){
    const c=E.count(s.b),goal=(s.mode==='local'?c.black!==c.white:c.black>c.white)?2:1;
    s.rewards=[];
-   const intended=targetCard&&card(targetCard);if(intended&&!owned[intended.id]){owned[intended.id]=1;s.rewards.push(intended.id);targetCard=null}
+   const intended=targetCard&&card(targetCard);if(intended&&!owned[intended.id]){collect(intended.id);s.rewards.push(intended.id);targetCard=null}
    while(s.rewards.length<goal){const id=reward(rewardSeries);if(!id)break;s.rewards.push(id)}
    s.pendingRewards=Math.min(goal-s.rewards.length,remaining().length);
    store();render();if(screen==='play')showResult();return;
@@ -115,22 +126,35 @@ function render(){
  });
  animate=[];
  const n=CARDS.filter(c=>owned[c.id]).length;$('nav-count').textContent=n+'/'+CARDS.length;$('dex-count').textContent=n+' / '+CARDS.length;
- if(screen==='collection')renderDex();
+ renderNewBadge();if(screen==='collection')renderDex();
 }
 function show(which){screen=which;$('game').hidden=which!=='play';$('collection').hidden=which!=='collection';for(const [k,id] of [['play','play-tab'],['collection','collect-tab']]){$(id).classList.toggle('active',k===screen);$(id).setAttribute('aria-pressed',k===screen)}render()}
-function cardHTML(c,revealed){
- const [name,a,t]=SERIES[c.series];
- return '<button class="card'+(revealed?'':' locked'+(targetCard===c.id?' targeted':''))+'" data-card="'+c.id+'" style="--accent:'+a+';--tint:'+t+'" '+(revealed?'':'aria-label="まだ あっていない カード"')+'><span class="rarity">'+name+'</span>'+(revealed?'<img class="pic" loading="lazy" src="'+c.img+'" alt="">':(c.mystery?'<span class="unknown" aria-hidden="true">?</span>':'<img class="pic silhouette'+(c.shadow?' custom':'')+'" loading="lazy" src="'+(c.shadow||c.img)+'" alt="">'))+'<span class="card-name">'+(revealed?c.name:targetCard===c.id?'★ ねらい中':'？？？')+'</span></button>';
+function cardHTML(c,revealed,showNew=false){
+ const [name,a,t]=SERIES[c.series],isNew=revealed&&showNew&&newCards.has(c.id);
+ return '<button class="card'+(revealed?(isNew?' is-new':''):' locked'+(targetCard===c.id?' targeted':''))+'" data-card="'+c.id+'" style="--accent:'+a+';--tint:'+t+'" '+(revealed?'':'aria-label="まだ あっていない カード"')+'><span class="rarity">'+name+'</span>'+(revealed?'<img class="pic" loading="lazy" src="'+c.img+'" alt="">':(c.mystery?'<span class="unknown" aria-hidden="true">?</span>':'<img class="pic silhouette'+(c.shadow?' custom':'')+'" loading="lazy" src="'+(c.shadow||c.img)+'" alt="">'))+(isNew?'<span class="card-new">NEW</span>':'')+'<span class="card-name">'+(revealed?c.name:targetCard===c.id?'★ ねらい中':'？？？')+'</span></button>';
 }
-function cardClicks(el,back){el.querySelectorAll('[data-card]').forEach(b=>b.onclick=()=>detail(card(b.dataset.card),back))}
+function cardClicks(el,back){el.querySelectorAll('[data-card]').forEach(b=>b.onclick=()=>{
+ const id=b.dataset.card;detail(card(id),back);
+ if(!back&&!practicing()&&newCards.delete(id)){
+   store();renderNewBadge();
+   // Update both cards in place so closing the dialog can restore keyboard focus.
+   for(const tile of $('collection').querySelectorAll('[data-card="'+id+'"]')){
+     tile.classList.remove('is-new');tile.querySelector('.card-new')?.remove();
+   }
+ }
+})}
 const primary=['mario','poke','kirby','splat','forest'];
 function renderDex(){
+ const latest=recent.slice(0,6);
+ $('recent-shelf').hidden=!latest.length;
+ $('recent-cards').innerHTML=latest.map(id=>cardHTML(card(id),true,true)).join('');
+ cardClicks($('recent-cards'));
  const tabs=[['all','すべて'],...primary.filter(k=>SERIES[k]).map(k=>[k,SERIES[k][3]||SERIES[k][0]])];
  const other=Object.entries(SERIES).filter(([k])=>!primary.includes(k)&&CARDS.some(c=>c.series===k));
  $('series-nav').innerHTML='<div class="series-tabs">'+tabs.map(([k,n])=>'<button data-series="'+k+'" aria-pressed="'+(dexSeries===k)+'">'+n+'</button>').join('')+'</div>'+(other.length?'<label class="more-series"><span>もっとみる</span><select aria-label="ほかのシリーズ" id="other-series"><option value="all">ほかの シリーズ</option>'+other.map(([k,[n]])=>'<option value="'+k+'" '+(dexSeries===k?'selected':'')+'>'+n+'</option>').join('')+'</select></label>':'');
  $('series-nav').querySelectorAll('[data-series]').forEach(b=>b.onclick=()=>{dexSeries=b.dataset.series;renderDex();$('series-nav').querySelector('[data-series="'+dexSeries+'"]')?.focus()});
  if($('other-series'))$('other-series').onchange=e=>{dexSeries=e.target.value;renderDex();$('other-series')?.focus()};
- $('dex').innerHTML=Object.entries(SERIES).filter(([id])=>dexSeries==='all'||id===dexSeries).map(([id,[name,a]])=>{const list=CARDS.filter(c=>c.series===id);return list.length?'<div class="shelf" style="--accent:'+a+'"><h3>'+name+'　'+list.filter(c=>owned[c.id]).length+'/'+list.length+'</h3><div class="cards">'+list.map(c=>cardHTML(c,!!owned[c.id])).join('')+'</div></div>':''}).join('');
+ $('dex').innerHTML=Object.entries(SERIES).filter(([id])=>dexSeries==='all'||id===dexSeries).map(([id,[name,a]])=>{const list=CARDS.filter(c=>c.series===id);return list.length?'<div class="shelf" style="--accent:'+a+'"><h3>'+name+'　'+list.filter(c=>owned[c.id]).length+'/'+list.length+'</h3><div class="cards">'+list.map(c=>cardHTML(c,!!owned[c.id],true)).join('')+'</div></div>':''}).join('');
  cardClicks($('dex'));
 }
 function dialog(html){$('modal-content').innerHTML=html;if(!modal.open)modal.showModal()}
@@ -169,7 +193,7 @@ function resetAll(){
    const msg=$('reset-error');msg.textContent='このブラウザでは セーブを 消せなかったよ。';return;
  }
  clearTimeout(timer);saved={};normalGame=null;practiceGame=null;normalOptions=null;
- owned={};targetCard=null;rewardSeries='all';hint=true;coach=false;localCoach=true;dexSeries='all';
+ owned={};recent=[];newCards.clear();targetCard=null;rewardSeries='all';hint=true;coach=false;localCoach=true;dexSeries='all';
  animate=[];s=fresh();close();show('play');
 }
 function confirmReset(){
@@ -198,6 +222,6 @@ $('solo').onclick=()=>change('solo',s.level);$('local').onclick=()=>change('loca
 $('play-tab').onclick=()=>show('play');$('collect-tab').onclick=()=>show('collection');$('undo').onclick=undo;$('result').onclick=showResult;
 $('restart').onclick=()=>{if(s.done||!s.history.length){reset();return}dialog('<h2>はじめから やりなおす？</h2><p>いまの たいせんは リセットされるよ。ずかんは そのまま。</p><div class="dialog-actions"><button id="continue">つづける</button><button class="primary" id="try-again">やりなおす</button></div>');$('continue').onclick=close;$('try-again').onclick=()=>{close();reset()}};
 $('clear-target').onclick=()=>{targetCard=null;store();render()};$('reward-series').onchange=e=>{rewardSeries=e.target.value;if(targetCard&&card(targetCard).series!==rewardSeries)targetCard=null;store();render()};$('hint').onchange=e=>{hint=e.target.checked;store();render()};$('coach').onchange=e=>{if(s.mode==='local')localCoach=e.target.checked;else coach=e.target.checked;store();render()};
-$('help').onclick=()=>{dialog('<h2>あそびかた</h2><ul><li>くろから スタート。あいての いしを はさむと ひっくりかえるよ。</li><li>おける ばしょが なければ パス。ふたりとも おけなくなったら おしまい。</li><li>さいごに いしの かずが おおいほうの かち。</li><li>さいごまで あそぶと カード１まい。ふたり対戦は どちらが かっても ２まい。ひとり対戦は CPUに かつと ２まい。おためしは カードなし。</li><li>ずかんの シルエットから、ほしい カードを １まい ねらえるよ。</li></ul><div class="dialog-actions"><button class="primary" id="help-close">わかった！</button></div>');$('help-close').onclick=close};
+$('help').onclick=()=>{dialog('<h2>あそびかた</h2><ul><li>くろから スタート。あいての いしを はさむと ひっくりかえるよ。</li><li>おける ばしょが なければ パス。ふたりとも おけなくなったら おしまい。</li><li>さいごに いしの かずが おおいほうの かち。</li><li>さいごまで あそぶと カード１まい。ふたり対戦は どちらが かっても ２まい。ひとり対戦は CPUに かつと ２まい。おためしは カードなし。</li><li>ずかんの シルエットから、ほしい カードを １まい ねらえるよ。</li><li>さいきん ゲットした カードは、ずかんの いちばん上。カードを 開くと NEW が 消えるよ。</li></ul><div class="dialog-actions"><button class="primary" id="help-close">わかった！</button></div>');$('help-close').onclick=close};
 render();scheduleCpu();
 if(saved.version!==saveVersion)store();
