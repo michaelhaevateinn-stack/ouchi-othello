@@ -1,9 +1,13 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#193f36"><meta name="description" content="いつものオセロで、なかまを集めよう。ふたり対戦・CPU5段階。"><title>おうちオセロ</title><link rel="stylesheet" href="style.css"><script src="engine.js" defer></script><script src="art-01.js" defer></script><script src="art-02.js" defer></script><script src="art-03.js" defer></script><script src="art-04.js" defer></script><script src="art-05.js" defer></script><script src="art-06.js" defer></script><script src="art-07.js" defer></script><script src="art-08.js" defer></script><script src="art-09.js" defer></script><script src="art-10.js" defer></script><script src="art-11.js" defer></script><script src="art-12.js" defer></script><script src="art-13.js" defer></script><script src="art-14.js" defer></script><script src="roster.js" defer></script><script src="app.js" defer></script></head>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#193f36"><meta name="description" content="いつものオセロで、なかまを集めよう。ふたり対戦・CPU5段階。"><title>おうちオセロ</title><link rel="stylesheet" href="style.css?v=1.1.0"><script src="engine.js" defer></script><script src="art-01.js" defer></script><script src="art-02.js" defer></script><script src="art-03.js" defer></script><script src="art-04.js" defer></script><script src="art-05.js" defer></script><script src="art-06.js" defer></script><script src="art-07.js" defer></script><script src="art-08.js" defer></script><script src="art-09.js" defer></script><script src="art-10.js" defer></script><script src="art-11.js" defer></script><script src="art-12.js" defer></script><script src="art-13.js" defer></script><script src="art-14.js" defer></script><script src="roster.js?v=1.1.0" defer></script><script src="app.js?v=1.1.0" defer></script></head>
 <body><main class="frame">
-<header class="top"><div class="logo" aria-hidden="true"><i></i><i></i></div><div><span class="eyebrow">かぞくで あそぼう</span><h1>おうちオセロ</h1></div><button id="help" class="help" aria-label="あそびかた">？</button></header>
+<header class="top"><div class="logo" aria-hidden="true"><i></i><i></i></div><div><span class="eyebrow">かぞくで あそぼう</span><h1>おうちオセロ</h1></div><button id="help" class="help" aria-label="あそびかた">？</button><button id="settings" class="help" aria-label="せってい">⚙</button></header>
 <nav class="tabs" aria-label="画面"><button id="play-tab" class="tab active" aria-pressed="true">● あそぶ</button><button id="collect-tab" class="tab" aria-pressed="false">✦ ずかん <span id="nav-count"></span></button></nav>
 <section id="game">
+<div class="practice-controls">
+<button id="practice-toggle" type="button" aria-pressed="false">おためしモード</button>
+<span id="practice-note" hidden>おためし中・カードは もらえないよ</span>
+</div>
 <div class="bar" aria-label="たいせんの しゅるい"><button id="solo" aria-pressed="true">ひとりで</button><button id="local" aria-pressed="false">ふたりで</button><label class="levels" id="level-wrap"><span class="sr">CPUのつよさ</span><select id="level"><option value="0">れんしゅう</option><option value="1">かんたん</option><option value="2">ふつう</option><option value="3">つよい</option><option value="4">さいきょう</option></select></label></div>
 <div id="status" class="status" role="status" aria-live="polite"></div>
 <div class="scoreboard"><div id="score-black" class="score"><span class="disc black"></span><div><small id="black-label">あなた</small><strong id="black">2</strong></div></div><div class="vs">VS</div><div id="score-white" class="score"><span class="disc white"></span><div><small id="white-label">CPU</small><strong id="white">2</strong></div></div></div>
@@ -11,11 +15,11 @@
 <div id="lesson" class="lesson" role="status" hidden></div>
 <div class="actions"><label><input id="hint" type="checkbox" checked> おけるばしょ</label><button id="undo">もどす</button><button id="restart">はじめから</button></div>
 <div class="coach-option" id="coach-wrap"><label><input id="coach" type="checkbox"> おすすめの手と そのわけ</label></div>
-<div class="reward-choice"><label for="reward-series">もらうカード</label><select id="reward-series"></select></div>
+<div class="reward-choice" id="reward-choice"><label for="reward-series">もらうカード</label><select id="reward-series"></select></div>
 <div class="target-strip" id="target-strip" hidden><span>★ シルエットのカードを ねらい中</span><button id="clear-target">やめる</button></div>
 <button class="reward-button" id="result" hidden>たいせんの けっか・カード</button>
 </section>
 <section id="collection" hidden><div class="dex-intro"><div><span class="eyebrow">なかま コレクション</span><h2>キャラクターずかん</h2><p>カードを おして、なかまを みよう。</p></div><strong id="dex-count"></strong></div><div class="series-nav" id="series-nav" aria-label="シリーズをえらぶ"></div><div id="dex"></div></section>
-<footer>キャラクター画像を使用した非公式の試遊版です。</footer>
+<footer><span id="version">v1.1.0</span> ／ キャラクター画像を使用した非公式の試遊版です。</footer>
 </main><dialog id="modal"><div id="modal-content"></div></dialog>
 </body></html>

@@ -7,7 +7,9 @@ let targetCard=CARDS.some(c=>c.id===saved.targetCard&&!owned[c.id])?saved.target
 let hint=saved.hint!==false,coach=saved.coach===true,screen='play',dexSeries='all',rewardSeries=(SERIES[saved.rewardSeries]?saved.rewardSeries:'all'),timer=0,animate=[],modal=$('modal');
 function fresh(mode='solo',level=0){return {mode,level,b:E.initial(),turn:1,last:-1,pass:0,done:false,rewards:[],pendingRewards:0,history:[]}}
 let s=saved.game&&Array.isArray(saved.game.b)&&saved.game.b.length===64&&Array.isArray(saved.game.history)?saved.game:fresh();
-function store(){try{localStorage.setItem(key,JSON.stringify({version:saveVersion,owned,hint,coach,rewardSeries,targetCard,game:s}))}catch{}}
+let normalGame=null,practiceGame=null,normalOptions=null;
+const practicing=()=>normalGame!==null;
+function store(){if(practicing())return;try{localStorage.setItem(key,JSON.stringify({version:saveVersion,owned,hint,coach,rewardSeries,targetCard,game:s}))}catch{}}
 function color(p){return p===1?'くろ':'しろ'}
 function human(){return s.mode==='local'||s.turn===1}
 function coordinate(i){return 'ABCDEFGH'[i%8]+((i>>3)+1)}
@@ -19,7 +21,7 @@ function rewardOptions(selected='all'){
  return choices.map(([k,name])=>{const n=remaining(k).length;return '<option value="'+k+'" '+(selected===k?'selected ':'')+(n||k==='all'?'':'disabled')+'>'+name+(k==='all'?'':n?'（のこり '+n+'）':'（コンプリート）')+'</option>'}).join('');
 }
 function claimReward(){
- if(!s.done||!s.pendingRewards)return;
+ if(practicing()||!s.done||!s.pendingRewards)return;
  const picked=$('bonus-series').value,c=reward(picked);if(!c)return;
  s.rewards.push(c);s.pendingRewards=Math.min(s.pendingRewards-1,remaining().length);store();render();showResult();
 }
@@ -31,6 +33,7 @@ function place(i){
 }
 function apply(m){
  const p=s.turn;s.history.push({b:s.b.slice(),turn:p,last:s.last,pass:s.pass});s.b=E.play(s.b,m,p);s.last=m.i;animate=m.f;Object.assign(s,E.after(s.b,p));
+ if(s.done&&practicing()){render();if(screen==='play')showResult();return;}
  if(s.done){
    const c=E.count(s.b),goal=s.mode==='solo'&&c.black>c.white?2:1;
    s.rewards=[];
@@ -46,7 +49,7 @@ function scheduleCpu(){
  timer=setTimeout(()=>{if(s.done||human())return;const m=E.cpu(s.b,s.turn,s.level);if(m)apply(m)},s.pass?850:290);
 }
 function reset(mode=s.mode,level=s.level){
- if(s.done&&s.pendingRewards){showResult();return}if(rewardSeries!=='all'&&!remaining(rewardSeries).length)rewardSeries='all';clearTimeout(timer);s=fresh(mode,level);animate=[];store();render();scheduleCpu();
+ if(s.done&&s.pendingRewards){showResult();return}if(!practicing()&&rewardSeries!=='all'&&!remaining(rewardSeries).length)rewardSeries='all';clearTimeout(timer);s=fresh(mode,level);animate=[];store();render();scheduleCpu();
 }
 function change(mode,level){
  if(mode===s.mode&&level===s.level){render();return}
@@ -92,7 +95,13 @@ function render(){
  const turnLabel=s.mode==='solo'?(myTurn?'きみ（くろ）の ばん':'CPUが かんがえちゅう…'):color(s.turn)+'の ばん';
  $('status').textContent=s.done?outcome():(s.pass?color(s.pass)+'は パス。':'')+turnLabel;
  $('solo').setAttribute('aria-pressed',s.mode==='solo');$('local').setAttribute('aria-pressed',s.mode==='local');
- $('target-strip').hidden=!targetCard||s.done;
+ const practice=practicing();
+ $('practice-toggle').setAttribute('aria-pressed',practice);
+ $('practice-toggle').textContent=practice?'ふつうの対戦に もどる':'おためしモード';
+ $('practice-note').hidden=!practice;
+ $('reward-choice').hidden=practice;
+ $('target-strip').hidden=practice||!targetCard||s.done;
+ $('result').textContent=practice?'たいせんの けっか':'たいせんの けっか・カード';
  $('reward-series').innerHTML=rewardOptions(rewardSeries);$('reward-series').disabled=s.done||!remaining().length;
  $('level-wrap').hidden=s.mode!=='solo';$('level').value=s.level;$('hint').checked=hint;$('undo').disabled=s.done||!s.history.length;$('result').hidden=!s.done;
  cells.forEach((b,i)=>{
@@ -128,8 +137,8 @@ function close(){modal.close()}
 function detail(c,back){
  if(!owned[c.id]){
    const [name,a,t]=SERIES[c.series];
-   dialog('<div style="--accent:'+a+';--tint:'+t+'"><span class="eyebrow">'+name+'</span><h2>だれの シルエット？</h2><div class="shadow-panel">'+(c.mystery?'<span class="unknown">?</span>':'<img class="silhouette'+(c.shadow?' custom':'')+'" src="'+(c.shadow||c.img)+'" alt="">')+'</div><p>「ねらう」にすると、つぎに たいせんを さいごまで あそんだとき、このカードが もらえるよ。</p></div><div class="dialog-actions"><button id="detail-back">とじる</button><button class="primary" id="pick-target">'+(targetCard===c.id?'ねらいを はずす':'このカードを ねらう')+'</button></div>');
-   $('pick-target').onclick=()=>{if(targetCard===c.id){targetCard=null}else{targetCard=c.id;rewardSeries=c.series}store();close();show('play')};
+   dialog('<div style="--accent:'+a+';--tint:'+t+'"><span class="eyebrow">'+name+'</span><h2>だれの シルエット？</h2><div class="shadow-panel">'+(c.mystery?'<span class="unknown">?</span>':'<img class="silhouette'+(c.shadow?' custom':'')+'" src="'+(c.shadow||c.img)+'" alt="">')+'</div><p>「ねらう」にすると、つぎに ふつうの対戦を さいごまで あそんだとき、このカードが もらえるよ。</p></div><div class="dialog-actions"><button id="detail-back">とじる</button><button class="primary" id="pick-target">'+(targetCard===c.id?'ねらいを はずす':'このカードを ねらう')+'</button></div>');
+   $('pick-target').onclick=()=>{if(practicing())togglePractice();if(targetCard===c.id){targetCard=null}else{targetCard=c.id;rewardSeries=c.series}store();close();show('play')};
  }else{
    const [name,a,t]=SERIES[c.series];
    dialog('<div style="--accent:'+a+';--tint:'+t+'"><span class="eyebrow">'+name+'</span><h2>'+c.name+'</h2><img class="detail-art" src="'+c.img+'" alt="'+c.name+'"><div class="detail-section">どんなキャラ？</div><p>'+c.about+'</p>'+(c.role?'<div class="detail-section">'+(c.series==='forest'&&c.id.startsWith('forest-v-')?'島での くらし':'ゲームでの 出番')+'</div><p>'+c.role+'</p>':'')+'<div class="detail-section">とうじょうソフト</div><p>'+c.game+'</p>'+(c.link?'<a class="detail-link" target="_blank" rel="noopener noreferrer" href="'+c.link+'">キャラの参考ページ</a>':'')+'</div><div class="dialog-actions"><button id="detail-back">'+(back?'けっかに もどる':'とじる')+'</button></div>');
@@ -138,9 +147,52 @@ function detail(c,back){
 }
 function showResult(){
  if(!s.done)return;const {black,white}=E.count(s.b);
- dialog('<span class="eyebrow">たいせん おしまい</span><h2>'+outcome()+'</h2><p>くろ <b>'+black+'</b> まい　しろ <b>'+white+'</b> まい</p>'+((s.rewards||[]).length?'<div class="prize-title">カード '+s.rewards.length+'まい ゲット！</div>':'')+'<div class="prizes">'+(s.rewards||[]).filter(id=>card(id)).map(id=>cardHTML(card(id),true)).join('')+'</div>'+(s.pendingRewards?'<div class="bonus"><label for="bonus-series">のこり '+s.pendingRewards+'まいの シリーズを えらぼう</label><div><select id="bonus-series">'+rewardOptions()+'</select><button class="primary" id="bonus-claim">もらう</button></div></div>':!s.rewards.length&&!remaining().length?'<p>ずかん コンプリート！</p>':'')+'<div class="dialog-actions"><button id="result-close">とじる</button><button id="result-dex">ずかん</button>'+(s.pendingRewards?'':'<button class="primary" id="again">もういっかい</button>')+'</div>');
+ dialog('<span class="eyebrow">たいせん おしまい</span><h2>'+outcome()+'</h2><p>くろ <b>'+black+'</b> まい　しろ <b>'+white+'</b> まい</p>'+((s.rewards||[]).length?'<div class="prize-title">カード '+s.rewards.length+'まい ゲット！</div>':'')+'<div class="prizes">'+(s.rewards||[]).filter(id=>card(id)).map(id=>cardHTML(card(id),true)).join('')+'</div>'+(s.pendingRewards?'<div class="bonus"><label for="bonus-series">のこり '+s.pendingRewards+'まいの シリーズを えらぼう</label><div><select id="bonus-series">'+rewardOptions()+'</select><button class="primary" id="bonus-claim">もらう</button></div></div>':practicing()?'<p>おためしモードでは カードは もらえないよ。</p>':!s.rewards.length&&!remaining().length?'<p>ずかん コンプリート！</p>':'')+'<div class="dialog-actions"><button id="result-close">とじる</button><button id="result-dex">ずかん</button>'+(s.pendingRewards?'':'<button class="primary" id="again">もういっかい</button>')+'</div>');
  cardClicks($('modal-content'),showResult);$('result-close').onclick=close;$('result-dex').onclick=()=>{close();show('collection')};if($('again'))$('again').onclick=()=>{close();reset()};if($('bonus-claim'))$('bonus-claim').onclick=claimReward;
 }
+
+function togglePractice(){
+ clearTimeout(timer);animate=[];
+ if(practicing()){
+   practiceGame=s;s=normalGame;normalGame=null;
+   ({hint,coach}=normalOptions);normalOptions=null;
+ }else{
+   normalOptions={hint,coach};normalGame=s;s=practiceGame||fresh(s.mode,s.level);
+ }
+ render();scheduleCpu();
+}
+$('practice-toggle').onclick=togglePractice;
+function resetAll(){
+ // Delete only this game's data on this browser and URL, never all localStorage.
+ try{localStorage.removeItem(key)}catch{
+   const msg=$('reset-error');msg.textContent='このブラウザでは セーブを 消せなかったよ。';return;
+ }
+ clearTimeout(timer);saved={};normalGame=null;practiceGame=null;normalOptions=null;
+ owned={};targetCard=null;rewardSeries='all';hint=true;coach=false;dexSeries='all';
+ animate=[];s=fresh();close();show('play');
+}
+function confirmReset(){
+ dialog('<h2>本当に ぜんぶ 消す？</h2><p>集めたカード、対戦のつづき、ねらい中のカード、設定を消します。もとには もどせません。</p><p role="alert" id="reset-error"></p><div class="dialog-actions"><button id="reset-cancel" autofocus>やめる</button><button class="danger" id="reset-confirm">ぜんぶ消す</button></div>');
+ $('reset-cancel').onclick=close;$('reset-confirm').onclick=resetAll;
+}
+function resetGate(){
+ dialog('<h2>リセットの 合言葉</h2><p>このブラウザのおうちオセロのセーブだけが対象です。</p><form id="reset-gate"><label for="reset-pass">合言葉</label><input id="reset-pass" type="password" autocapitalize="off" autocomplete="off" spellcheck="false" required><p role="alert" id="reset-error"></p><div class="dialog-actions"><button id="reset-cancel" type="button">やめる</button><button class="danger" type="submit">つぎへ</button></div></form>');
+ $('reset-cancel').onclick=close;$('reset-pass').focus();
+ $('reset-gate').onsubmit=async e=>{
+   e.preventDefault();const gate=e.currentTarget,input=$('reset-pass'),value=input.value.trim();
+   // This is a local safeguard against accidental resets, not authentication.
+   let hash='';try{hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value))),b=>b.toString(16).padStart(2,'0')).join('')}catch{}
+   if(!gate.isConnected||!modal.open)return;
+   if(hash!=='7779fb010b5335419ec027a650141e239e414153f36b2cef6abc9fe40c42afcc'){$('reset-error').textContent='合言葉が ちがうよ。';input.select();return;}
+   confirmReset();
+ };
+}
+$('settings').onclick=()=>{
+ dialog('<h2>せってい</h2><p>おうちオセロ '+$('version').textContent+'</p><p>カードや対戦を最初からやり直したいときだけ使ってね。</p><div class="dialog-actions"><button id="settings-close">とじる</button><button class="danger" id="settings-reset">セーブを リセット</button></div>');
+ $('settings-close').onclick=close;$('settings-reset').onclick=resetGate;
+};
+// Any other open tab on this URL drops its old in-memory game after a full reset.
+window.addEventListener('storage',e=>{if(e.key===key&&e.newValue===null){clearTimeout(timer);location.reload();}});
 $('solo').onclick=()=>change('solo',s.level);$('local').onclick=()=>change('local',s.level);$('level').onchange=e=>change('solo',Number(e.target.value));
 $('play-tab').onclick=()=>show('play');$('collect-tab').onclick=()=>show('collection');$('undo').onclick=undo;$('result').onclick=showResult;
 $('restart').onclick=()=>{if(s.done||!s.history.length){reset();return}dialog('<h2>はじめから やりなおす？</h2><p>いまの たいせんは リセットされるよ。ずかんは そのまま。</p><div class="dialog-actions"><button id="continue">つづける</button><button class="primary" id="try-again">やりなおす</button></div>');$('continue').onclick=close;$('try-again').onclick=()=>{close();reset()}};

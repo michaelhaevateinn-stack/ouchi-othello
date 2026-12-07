@@ -7,3 +7,15 @@
 .prize-title{color:#57431f;font-size:.95rem;font-weight:900;background:#ffebad;border-radius:8px;padding:5px 9px;margin-top:9px}
 
 .silhouette{filter:brightness(0);opacity:.39}.silhouette.custom{filter:none;opacity:1}.shadow-panel{height:153px;background:var(--tint);border-radius:12px;display:grid;place-items:center}.shadow-panel img{width:min(85%,220px);height:126px;object-fit:contain}.card.targeted{outline:2px solid #a06c11;outline-offset:-2px;background:#fff0ba}.target-strip{margin-top:4px;display:flex;align-items:center;justify-content:space-between;gap:5px;background:#ffedba;border-radius:10px;padding:3px 7px;font-size:.88rem;font-weight:800}.target-strip button{min-height:36px;background:#f9d97e;border-radius:8px;font-size:.86rem;padding:0 8px}.detail-art{height:clamp(111px,21svh,159px)}dialog h2{overflow-wrap:anywhere}
+
+.practice-controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}
+.practice-controls button{border-radius:12px;padding:8px 12px}
+.practice-controls button[aria-pressed="true"]{background:#f5d374;color:#322913;border-color:#f5d374}
+#practice-note{font-size:.85rem;font-weight:700;color:#f5d374}
+#reward-choice[hidden]{display:none}
+.top>div:nth-child(2){flex:1;min-width:0}.top #settings{margin-left:0}
+#reset-gate label{display:block;font-weight:700}
+#reset-pass{display:block;width:100%;margin:6px 0 0;border:1px solid #68857a;border-radius:10px;padding:10px;font:inherit}
+#reset-error{color:#9e2525;font-weight:700}
+#reset-error:empty{display:none}
+.dialog-actions button.danger{color:#fff;background:#9e2525;border-color:#9e2525}
