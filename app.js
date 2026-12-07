@@ -35,7 +35,7 @@ function apply(m){
  const p=s.turn;s.history.push({b:s.b.slice(),turn:p,last:s.last,pass:s.pass});s.b=E.play(s.b,m,p);s.last=m.i;animate=m.f;Object.assign(s,E.after(s.b,p));
  if(s.done&&practicing()){render();if(screen==='play')showResult();return;}
  if(s.done){
-   const c=E.count(s.b),goal=s.mode==='solo'&&c.black>c.white?2:1;
+   const c=E.count(s.b),goal=(s.mode==='local'?c.black!==c.white:c.black>c.white)?2:1;
    s.rewards=[];
    const intended=targetCard&&card(targetCard);if(intended&&!owned[intended.id]){owned[intended.id]=1;s.rewards.push(intended.id);targetCard=null}
    while(s.rewards.length<goal){const id=reward(rewardSeries);if(!id)break;s.rewards.push(id)}
@@ -198,6 +198,6 @@ $('solo').onclick=()=>change('solo',s.level);$('local').onclick=()=>change('loca
 $('play-tab').onclick=()=>show('play');$('collect-tab').onclick=()=>show('collection');$('undo').onclick=undo;$('result').onclick=showResult;
 $('restart').onclick=()=>{if(s.done||!s.history.length){reset();return}dialog('<h2>はじめから やりなおす？</h2><p>いまの たいせんは リセットされるよ。ずかんは そのまま。</p><div class="dialog-actions"><button id="continue">つづける</button><button class="primary" id="try-again">やりなおす</button></div>');$('continue').onclick=close;$('try-again').onclick=()=>{close();reset()}};
 $('clear-target').onclick=()=>{targetCard=null;store();render()};$('reward-series').onchange=e=>{rewardSeries=e.target.value;if(targetCard&&card(targetCard).series!==rewardSeries)targetCard=null;store();render()};$('hint').onchange=e=>{hint=e.target.checked;store();render()};$('coach').onchange=e=>{if(s.mode==='local')localCoach=e.target.checked;else coach=e.target.checked;store();render()};
-$('help').onclick=()=>{dialog('<h2>あそびかた</h2><ul><li>くろから スタート。あいての いしを はさむと ひっくりかえるよ。</li><li>おける ばしょが なければ パス。ふたりとも おけなくなったら おしまい。</li><li>さいごに いしの かずが おおいほうの かち。</li><li>さいごまで あそぶと カード１まい。CPUに かつと もう１まい。</li><li>ずかんの シルエットから、ほしい カードを １まい ねらえるよ。</li></ul><div class="dialog-actions"><button class="primary" id="help-close">わかった！</button></div>');$('help-close').onclick=close};
+$('help').onclick=()=>{dialog('<h2>あそびかた</h2><ul><li>くろから スタート。あいての いしを はさむと ひっくりかえるよ。</li><li>おける ばしょが なければ パス。ふたりとも おけなくなったら おしまい。</li><li>さいごに いしの かずが おおいほうの かち。</li><li>さいごまで あそぶと カード１まい。ふたり対戦は どちらが かっても ２まい。ひとり対戦は CPUに かつと ２まい。おためしは カードなし。</li><li>ずかんの シルエットから、ほしい カードを １まい ねらえるよ。</li></ul><div class="dialog-actions"><button class="primary" id="help-close">わかった！</button></div>');$('help-close').onclick=close};
 render();scheduleCpu();
 if(saved.version!==saveVersion)store();
