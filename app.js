@@ -212,9 +212,81 @@ function resetGate(){
    confirmReset();
  };
 }
+const transferPrefix='OUCHI1:';
+function transferCurrent(){
+ const settings=practicing()?normalOptions:{hint,coach,localCoach};
+ return {version:saveVersion,owned,recent,newCards:[...newCards],...settings,rewardSeries,targetCard,game:practicing()?normalGame:s};
+}
+function transferEncode(data){
+ const bytes=new TextEncoder().encode(JSON.stringify(data));
+ return transferPrefix+btoa(Array.from(bytes,b=>String.fromCharCode(b)).join(''));
+}
+function transferDecode(raw){
+ const code=raw.trim().replace(/\s/g,'');
+ if(!code.startsWith(transferPrefix)||code.length>65000)throw Error('format');
+ const a=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(atob(code.slice(transferPrefix.length)),b=>b.charCodeAt(0))));
+ const own=o=>!!o&&Object.getPrototypeOf(o)===Object.prototype;
+ const sign=n=>n===1||n===-1;
+ const action=n=>n===0||sign(n);
+ const position=x=>own(x)&&Array.isArray(x.b)&&x.b.length===64&&x.b.every(action)&&sign(x.turn)&&Number.isInteger(x.last)&&x.last>=-1&&x.last<64&&action(x.pass);
+ const g=a?.game;
+ if(!own(a)||a.version!==saveVersion||!own(a.owned)||!position(g)||!['local','solo'].includes(g.mode)||
+    !Number.isInteger(g.level)||g.level<0||g.level>4||typeof g.done!=='boolean'||!Array.isArray(g.history)||g.history.length>60||!g.history.every(position)||
+    !Array.isArray(g.rewards)||g.rewards.length>2||!Number.isInteger(g.pendingRewards)||g.pendingRewards<0||g.pendingRewards>2)throw Error('data');
+ const imported={};
+ for(const c of CARDS)if(Object.hasOwn(a.owned,c.id)&&Number.isSafeInteger(a.owned[c.id])&&a.owned[c.id]>0)imported[c.id]=a.owned[c.id];
+ const ids=v=>[...new Set(Array.isArray(v)?v:[])].filter(id=>typeof id==='string'&&Object.hasOwn(imported,id));
+ const kept=x=>({b:x.b,turn:x.turn,last:x.last,pass:x.pass});
+ return {version:saveVersion,owned:imported,recent:ids(a.recent),newCards:ids(a.newCards),hint:a.hint!==false,
+  coach:a.coach===true,localCoach:a.localCoach!==false,rewardSeries:Object.hasOwn(SERIES,a.rewardSeries)?a.rewardSeries:'all',
+  targetCard:typeof a.targetCard==='string'&&card(a.targetCard)?a.targetCard:null,
+  game:{...kept(g),mode:g.mode,level:g.level,done:g.done,history:g.history.map(kept),rewards:ids(g.rewards),pendingRewards:g.done?g.pendingRewards:0}};
+}
+function transferHasMatch(g){return g.done||g.history.length>0||g.last>=0;}
+function transferMerge(current,incoming){
+ const keepMatch=transferHasMatch(current.game),keepPrefs=keepMatch||Object.keys(current.owned).length>0;
+ const milestone=keepPrefs?current:incoming,base=keepMatch?current.game:incoming.game,union={...current.owned};
+ for(const [id,n] of Object.entries(incoming.owned))union[id]=Math.max(union[id]||0,n);
+ const distinct=(a,b)=>[...new Set([...a,...b])].filter(id=>union[id]&&card(id));
+ const incomingNew=incoming.newCards.filter(id=>!current.owned[id]);
+ return {...milestone,owned:union,recent:distinct(current.recent,incoming.recent),newCards:distinct(current.newCards,incomingNew),
+  targetCard:union[milestone.targetCard]?null:milestone.targetCard,game:base};
+}
+function transferMenu(){
+ dialog('<h2>セーブの ひきつぎ</h2><p>もとの画面で コードを コピーして、あたらしい画面に はりつけてね。</p><label for="transfer-code">ひきつぎコード</label><textarea id="transfer-code" rows="3" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" style="box-sizing:border-box;width:100%;font-size:16px"></textarea><p id="transfer-status" role="status" aria-live="polite"></p><div class="dialog-actions"><button id="transfer-copy">コードを コピー</button><button class="primary" id="transfer-check">コードを よみこむ</button><button id="transfer-close">とじる</button></div>');
+ const field=$('transfer-code'),status=$('transfer-status'),check=$('transfer-check');
+ let pending=null;
+ const clear=()=>{pending=null;check.textContent='コードを よみこむ';};
+ field.oninput=()=>{clear();status.textContent='';};
+ $('transfer-close').onclick=close;
+ $('transfer-copy').onclick=async()=>{
+  clear();
+  field.value=transferEncode(transferCurrent());field.focus();field.select();field.setSelectionRange(0,field.value.length);
+  let copied=false;try{await navigator.clipboard.writeText(field.value);copied=true;}catch{}
+  status.textContent=copied?'コピーできたよ。':'せんたくしたコードを コピーしてね。';
+ };
+ check.onclick=()=>{
+  if(practicing()){status.textContent='おためしモードを おわってから よみこんでね。';return;}
+  const value=field.value;
+  if(!pending||pending.value!==value){
+   try{pending={value,save:transferDecode(value)};}catch{clear();status.textContent='コードを よめなかったよ。ぜんぶ コピーしたか みてね。';return;}
+   const n=Object.keys(pending.save.owned).filter(id=>!owned[id]).length;
+   status.textContent='ふえるカード：'+n+'まい。'+(transferHasMatch(s)?'いまの たいせんは そのまま。':'たいせんの つづきも ひきつぐよ。')+' よければ もういちど おしてね。';
+   check.textContent='ひきつぐ';return;
+  }
+  const next=transferMerge(transferCurrent(),pending.save);
+  try{localStorage.setItem(key,JSON.stringify(next));}
+  catch{status.textContent='この画面では セーブできなかったよ。';return;}
+  clearTimeout(timer);saved=next;owned=next.owned;recent=next.recent;newCards=new Set(next.newCards);
+  ({hint,coach,localCoach,rewardSeries,targetCard}=next);
+  s=next.game;practiceGame=null;animate=[];adviceCache=null;
+  clear();field.value='';status.textContent='ひきつぎできたよ。カード '+Object.keys(owned).length+'まい。';
+  render();scheduleCpu();
+ };
+}
 $('settings').onclick=()=>{
- dialog('<h2>せってい</h2><p>おうちオセロ '+$('version').textContent+'</p><p>カードや対戦を最初からやり直したいときだけ使ってね。</p><div class="dialog-actions"><button id="settings-close">とじる</button><button class="danger" id="settings-reset">セーブを リセット</button></div>');
- $('settings-close').onclick=close;$('settings-reset').onclick=resetGate;
+ dialog('<h2>せってい</h2><p>おうちオセロ '+$('version').textContent+'</p><p>ホーム画面で つづけるときは、ひきつぎを えらんでね。</p><div class="dialog-actions"><button class="primary" id="settings-transfer">セーブの ひきつぎ</button><button id="settings-close">とじる</button><button class="danger" id="settings-reset">セーブを リセット</button></div>');
+ $('settings-close').onclick=close;$('settings-transfer').onclick=transferMenu;$('settings-reset').onclick=resetGate;
 };
 // Any other open tab on this URL drops its old in-memory game after a full reset.
 window.addEventListener('storage',e=>{if(e.key===key&&e.newValue===null){clearTimeout(timer);location.reload();}});
@@ -225,3 +297,4 @@ $('clear-target').onclick=()=>{targetCard=null;store();render()};$('reward-serie
 $('help').onclick=()=>{dialog('<h2>あそびかた</h2><ul><li>くろから スタート。あいての いしを はさむと ひっくりかえるよ。</li><li>おける ばしょが なければ パス。ふたりとも おけなくなったら おしまい。</li><li>さいごに いしの かずが おおいほうの かち。</li><li>さいごまで あそぶと カード１まい。ふたり対戦は どちらが かっても ２まい。ひとり対戦は CPUに かつと ２まい。おためしは カードなし。</li><li>ずかんの シルエットから、ほしい カードを １まい ねらえるよ。</li><li>さいきん ゲットした カードは、ずかんの いちばん上。カードを 開くと NEW が 消えるよ。</li></ul><div class="dialog-actions"><button class="primary" id="help-close">わかった！</button></div>');$('help-close').onclick=close};
 render();scheduleCpu();
 if(saved.version!==saveVersion)store();
+
