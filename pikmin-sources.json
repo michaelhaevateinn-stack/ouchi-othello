@@ -1,0 +1,504 @@
+{
+  "sources": [
+    {
+      "id": "pikmin-red-pikmin",
+      "name": "赤ピクミン",
+      "page": "https://www.nintendo.com/jp/character/pikmin/book/red_pikmin.html",
+      "image": "https://www.nintendo.com/jp/character/pikmin/assets/img/book/img_friend_01_01.png",
+      "sourceSha256": "ad69fa8342cf90329fd8ed7301dd063cfb24227346a22bf7f702d76473d167e9",
+      "asset": "pikmin-art/red-pikmin.webp",
+      "assetSha256": "ee7596805458eeca470cbc825990dd4c700f47fdd080ebafeca3669cf3159bf1",
+      "credits": "© Nintendo"
+    },
+    {
+      "id": "pikmin-yellow-pikmin",
+      "name": "黄ピクミン",
+      "page": "https://www.nintendo.com/jp/character/pikmin/book/yellow_pikmin.html",
+      "image": "https://www.nintendo.com/jp/character/pikmin/assets/img/book/img_friend_01_03.png",
+      "sourceSha256": "a0efb3621bf24377f278df638c5b1dd8efdfdb70a51d36ed5fbc85e274faf2c7",
+      "asset": "pikmin-art/yellow-pikmin.webp",
+      "assetSha256": "d7875d656bde0399d579fb65760ad456dafb5fa12c11c049c8ad1e215521ef6b",
+      "credits": "© Nintendo"
+    },
+    {
+      "id": "pikmin-blue-pikmin",
+      "name": "青ピクミン",
+      "page": "https://www.nintendo.com/jp/character/pikmin/book/blue_pikmin.html",
+      "image": "https://www.nintendo.com/jp/character/pikmin/assets/img/book/img_friend_01_02.png",
+      "sourceSha256": "dda16eed946d6226e45e3c59d0721d50d22eb7574460af1f506be8bdadf08674",
+      "asset": "pikmin-art/blue-pikmin.webp",
+      "assetSha256": "f87f8972edd6e98376cb11e5e36dd1391c859b8b05e5871c84844d326e72c997",
+      "credits": "© Nintendo"
+    },
+    {
+      "id": "pikmin-rock-pikmin",
+      "name": "岩ピクミン",
+      "page": "https://www.nintendo.com/jp/character/pikmin/book/rock_pikmin.html",
+      "image": "https://www.nintendo.com/jp/character/pikmin/assets/img/book/img_friend_01_05.png",
+      "sourceSha256": "53722bf1b7ad35f77a8586406fb63132a4d6211aba774cdb7507d01fc987aa8d",
+      "asset": "pikmin-art/rock-pikmin.webp",
+      "assetSha256": "ece174af6f52520fb0a1ac4fc70fb1f9e65a0d0962e46975744c4f506804a94a",
+      "credits": "© Nintendo"
+    },
+    {
+      "id": "pikmin-winged-pikmin",
+      "name": "羽ピクミン",
+      "page": "https://www.nintendo.com/jp/character/pikmin/book/winged_pikmin.html",
+      "image": "https://www.nintendo.com/jp/character/pikmin/assets/img/book/img_friend_01_04.png",
+      "sourceSha256": "b228ebc439e86d8eb0841a0d01f3dcdfa8912b4e0200939444404a8224cefdcd",
+      "asset": "pikmin-art/winged-pikmin.webp",
+      "assetSha256": "d5be3223aca8a9c5d285cd51b983bbecf49242e17f65fb169d60993cb855e703",
+      "credits": "© Nintendo"
+    },
+    {
+      "id": "pikmin-white-pikmin",
+      "name": "白ピクミン",
+      "page": "https://www.nintendo.com/jp/character/pikmin/book/white_pikmin.html",
+      "image": "https://www.nintendo.com/jp/character/pikmin/assets/img/book/img_friend_01_06.png",
+      "sourceSha256": "5ec6dbe1bb995044ab1d67929cc6d8f64e390f95d8b94308ca7416f62c9714a8",
+      "asset": "pikmin-art/white-pikmin.webp",
+      "assetSha256": "70a035e10c21f8f3448336530227133c04f1083fe79379fbf33a02f9d6df9ec3",
+      "credits": "© Nintendo"
+    },
+    {
+      "id": "pikmin-purple-pikmin",
+      "name": "紫ピクミン",
+      "page": "https://www.nintendo.com/jp/character/pikmin/book/purple_pikmin.html",
+      "image": "https://www.nintendo.com/jp/character/pikmin/assets/img/book/img_friend_01_07.png",
+      "sourceSha256": "5d97bb19ad8fafb0018e052972d7e12146e89858ff7c2bb4676dfe43e9e2f273",
+      "asset": "pikmin-art/purple-pikmin.webp",
+      "assetSha256": "5284c670e5c590b05fac86c51394eee3fa91ccfad666e70edb3c8e76d859edd1",
+      "credits": "© Nintendo"
+    },
+    {
+      "id": "pikmin-ice-pikmin",
+      "name": "氷ピクミン",
+      "page": "https://www.nintendo.com/jp/character/pikmin/book/ice_pikmin.html",
+      "image": "https://www.nintendo.com/jp/character/pikmin/assets/img/book/img_friend_01_08.png",
+      "sourceSha256": "2b7ff4f2f21b3afdc3844c21d900433035e75b362ca613487d01a5910a693c90",
+      "asset": "pikmin-art/ice-pikmin.webp",
+      "assetSha256": "bbe0327b2f4e8ed3512b40566a527bede0bdaf98d57b7b70b6b140b5f04a6605",
+      "credits": "© Nintendo"
+    },
+    {
+      "id": "pikmin-glow-pikmin",
+      "name": "ヒカリピクミン",
+      "page": "https://www.nintendo.com/jp/character/pikmin/book/glow_pikmin.html",
+      "image": "https://www.nintendo.com/jp/character/pikmin/assets/img/book/img_friend_15_02.png",
+      "sourceSha256": "8c1a362873237129981acb6275ff6fd45c414ce45f5df58b9e2cf4ae88ff495c",
+      "asset": "pikmin-art/glow-pikmin.webp",
+      "assetSha256": "f973c8268f9de58796cd1c36b47d4dcf7fe9d377150d9bbe266846d225cea154",
+      "credits": "© Nintendo"
+    },
+    {
+      "id": "pikmin-oatchi",
+      "name": "オッチン",
+      "page": "https://www.nintendo.com/jp/switch/ampya/partners/oatchi/index.html",
+      "image": "https://www.nintendo.com/jp/switch/ampya/partners/img/img_ochin-body.png",
+      "sourceSha256": "32d90fa06ea9d0a27273aaa809a2fadcfef2215bc0338d06f7c4be3fa371a2cb",
+      "asset": "pikmin-art/oatchi.webp",
+      "assetSha256": "cde8d1ae426c50cd0d73be6a3e43f44bd328614ed94c6e722ef2628b9712b19b",
+      "credits": "© Nintendo"
+    },
+    {
+      "id": "pikmin-bulborb",
+      "name": "チャッピー",
+      "page": "https://www.nintendo.com/jp/character/pikmin/book/bulborb.html",
+      "image": "https://www.nintendo.com/jp/character/pikmin/assets/img/book/img_friend_02_01.png",
+      "sourceSha256": "ad5914ab31aa27ffb3a6d35a5a3825eb5a945ad92bf44e40f766db2bd647f21d",
+      "asset": "pikmin-art/bulborb.webp",
+      "assetSha256": "d6ec2037e44c5822fc6df140ed13ce2aaa0d19b86f60e2c33275a873cb571097",
+      "credits": "© Nintendo"
+    },
+    {
+      "id": "pikmin-empress-bulblax",
+      "name": "クイーンチャッピー",
+      "page": "https://www.nintendo.com/jp/character/pikmin/book/empress_bulblax.html",
+      "image": "https://www.nintendo.com/jp/character/pikmin/assets/img/book/img_friend_02_02.png",
+      "sourceSha256": "3d015e0f4a9e821a76e7a28aff196bd4f99ddee32c10733998218be56616066d",
+      "asset": "pikmin-art/empress-bulblax.webp",
+      "assetSha256": "6677d8ad0123bd72ecc755c55c7f059b7c8c8ffed344f6b34a18440fc7e806b1",
+      "credits": "© Nintendo"
+    },
+    {
+      "id": "pikmin-kochappymodoki",
+      "name": "コチャッピーモドキ",
+      "page": "https://www.nintendo.com/jp/character/pikmin/book/Kochappymodoki.html",
+      "image": "https://www.nintendo.com/jp/character/pikmin/assets/img/book/img_friend_02_03.png",
+      "sourceSha256": "71878ea684106067f31c5503f1970d37eee93bbf5f1a867c8b6f06cbdabd8a38",
+      "asset": "pikmin-art/kochappymodoki.webp",
+      "assetSha256": "513bc5ff939ebf2c70f806e1ad1e28dcd660b5be66c9e9b6aa11e5fe1a81d68e",
+      "credits": "© Nintendo"
+    },
+    {
+      "id": "pikmin-emperor-bulblax",
+      "name": "ダイオウデメマダラ",
+      "page": "https://www.nintendo.com/jp/character/pikmin/book/emperor_bulblax.html",
+      "image": "https://www.nintendo.com/jp/character/pikmin/assets/img/book/img_friend_02_04.png",
+      "sourceSha256": "1a3bc3a945a6ceb054b2646a1eb0b5987e299db9b2a081fcb7be5ac9bab69da9",
+      "asset": "pikmin-art/emperor-bulblax.webp",
+      "assetSha256": "da0ff343f30c2c1eb4b1d6c104509c7183868ee6918da496c85f16469ade797f",
+      "credits": "© Nintendo"
+    },
+    {
+      "id": "pikmin-frosty-bulborb",
+      "name": "キンキンチャッピー",
+      "page": "https://www.nintendo.com/jp/character/pikmin/book/frosty_bulborb.html",
+      "image": "https://www.nintendo.com/jp/character/pikmin/assets/img/book/img_friend_02_08.png",
+      "sourceSha256": "213afb7af326969dd461d33b710ab731e9129c3dad73a5f822096a192f4c6752",
+      "asset": "pikmin-art/frosty-bulborb.webp",
+      "assetSha256": "cca547e04994b5d428eae83b50c756e7c876a910069ba0fa082d485c081c62f7",
+      "credits": "© Nintendo"
+    },
+    {
+      "id": "pikmin-dwarf-frosty-bulborb",
+      "name": "コンコチャッピー",
+      "page": "https://www.nintendo.com/jp/character/pikmin/book/dwarf_frosty_bulborb.html",
+      "image": "https://www.nintendo.com/jp/character/pikmin/assets/img/book/img_friend_02_09.png",
+      "sourceSha256": "f31f4c7639279ff47f9e59670f0cf762f0ce70e520e36cd922a57cfe4b231dc3",
+      "asset": "pikmin-art/dwarf-frosty-bulborb.webp",
+      "assetSha256": "9a73a1e263bf33f3e02d1644532b86860954b9932f01b4084b02ec16c55b99fc",
+      "credits": "© Nintendo"
+    },
+    {
+      "id": "pikmin-kochappy",
+      "name": "コチャッピー",
+      "page": "https://www.nintendo.com/jp/character/pikmin/book/kochappy.html",
+      "image": "https://www.nintendo.com/jp/character/pikmin/assets/img/book/img_friend_16_01.png",
+      "sourceSha256": "f0c12eda638f4a000ee21bb205e0b0ea00d8e3b9e970cad596ecfaaa287b6d63",
+      "asset": "pikmin-art/kochappy.webp",
+      "assetSha256": "0e575b491a3bdf5fd7a28cd23c8d1584ae19aa40cad7e612256f14d22ccd5b12",
+      "credits": "© Nintendo"
+    },
+    {
+      "id": "pikmin-panmodoki",
+      "name": "パンモドキ",
+      "page": "https://www.nintendo.com/jp/character/pikmin/book/panmodoki.html",
+      "image": "https://www.nintendo.com/jp/character/pikmin/assets/img/book/img_friend_16_03.png",
+      "sourceSha256": "dd1790d82eb01aff2a4052539202282a88972f907d5c9f3bbc95a05d4b62ad8b",
+      "asset": "pikmin-art/panmodoki.webp",
+      "assetSha256": "b82ac3466fad86bc4dbd10647b8938eddc51a07af50024e7c13634c824533725",
+      "credits": "© Nintendo"
+    },
+    {
+      "id": "pikmin-oopanmodoki",
+      "name": "オオパンモドキ",
+      "page": "https://www.nintendo.com/jp/character/pikmin/book/oopanmodoki.html",
+      "image": "https://www.nintendo.com/jp/character/pikmin/assets/img/book/img_friend_16_02.png",
+      "sourceSha256": "0a13efb94de6872636af4fba777824206a055371d90dd69c8ede1877af83d869",
+      "asset": "pikmin-art/oopanmodoki.webp",
+      "assetSha256": "c4cde329bb4b61198d435b9c452cf2348ecdcfcd72f390fb094cd1f8ae8f8ace",
+      "credits": "© Nintendo"
+    },
+    {
+      "id": "pikmin-inferno",
+      "name": "ダマグモインフェルノ",
+      "page": "https://www.nintendo.com/jp/character/pikmin/book/inferno.html",
+      "image": "https://www.nintendo.com/jp/character/pikmin/assets/img/book/img_friend_17_01.png",
+      "sourceSha256": "a71becc5ed8b510ed6680aa2c26623921e858b941b53768aa6cb07153a0a079e",
+      "asset": "pikmin-art/inferno.webp",
+      "assetSha256": "69403aec47b24d8e59514fde1d54bd05e73c95161dd3ebf3e13770b0d56bd7f8",
+      "credits": "© Nintendo"
+    },
+    {
+      "id": "pikmin-man-at-legs",
+      "name": "ダマグモキャノン",
+      "page": "https://www.nintendo.com/jp/character/pikmin/book/man_at_legs.html",
+      "image": "https://www.nintendo.com/jp/character/pikmin/assets/img/book/img_friend_17_02.png",
+      "sourceSha256": "b6905615e976c9263bfe37855539546359a014eade4acb82060fd70dad5dc9b8",
+      "asset": "pikmin-art/man-at-legs.webp",
+      "assetSha256": "3fa8849978783af65f4c4567abd08690a303cd61ee2ccb02e9dc961f80db304c",
+      "credits": "© Nintendo"
+    },
+    {
+      "id": "pikmin-puffstool",
+      "name": "ボケナメコ",
+      "page": "https://www.nintendo.com/jp/character/pikmin/book/puffstool.html",
+      "image": "https://www.nintendo.com/jp/character/pikmin/assets/img/book/img_friend_18_01.png",
+      "sourceSha256": "104106545ea17e5607c206c175e4a14377bb5528dac96d3afd09bbe6e71359bc",
+      "asset": "pikmin-art/puffstool.webp",
+      "assetSha256": "80812f0527a9e2bd3ab7382e33b4b1e94d0cee4ce02543006755834a0c7c7d7c",
+      "credits": "© Nintendo"
+    },
+    {
+      "id": "pikmin-toxstool",
+      "name": "ドクナメコ",
+      "page": "https://www.nintendo.com/jp/character/pikmin/book/toxstool.html",
+      "image": "https://www.nintendo.com/jp/character/pikmin/assets/img/book/img_friend_18_02.png",
+      "sourceSha256": "186acc7b37ac3d271f0a702ee0bf8241cc658c216537273716121edab51faad1",
+      "asset": "pikmin-art/toxstool.webp",
+      "assetSha256": "40adf39716d3fbf3cca19ec315dafe309d57f59af6dadb48edb29dea69e5bf0a",
+      "credits": "© Nintendo"
+    },
+    {
+      "id": "pikmin-armored-cannon-larva",
+      "name": "フタクチドックリ",
+      "page": "https://www.nintendo.com/jp/character/pikmin/book/armored_cannon_larva.html",
+      "image": "https://www.nintendo.com/jp/character/pikmin/assets/img/book/img_friend_20_02.png",
+      "sourceSha256": "1936d29b65985a8e7377e9f4014a4d3d1757f25fea96f7b7d3d01be1fe087356",
+      "asset": "pikmin-art/armored-cannon-larva.webp",
+      "assetSha256": "1704068c23e7698299d8307d375c4928d5c2eb215b018d0cf82b0ff89af8e882",
+      "credits": "© Nintendo"
+    },
+    {
+      "id": "pikmin-horned-cannon-beetle",
+      "name": "フタクチカブト",
+      "page": "https://www.nintendo.com/jp/character/pikmin/book/horned_cannon_beetle.html",
+      "image": "https://www.nintendo.com/jp/character/pikmin/assets/img/book/img_friend_20_01.png",
+      "sourceSha256": "f44ff939d54e2bf4ed65feab672c4415efa7c82b4eeee4226cdfdc58aa3406a2",
+      "asset": "pikmin-art/horned-cannon-beetle.webp",
+      "assetSha256": "2a1299d376a6e9285a960b15f9399731b219c9a4805916483f137bd64c0533da",
+      "credits": "© Nintendo"
+    },
+    {
+      "id": "pikmin-fiery-blowhog",
+      "name": "ブタドックリ",
+      "page": "https://www.nintendo.com/jp/character/pikmin/book/fiery_blowhog.html",
+      "image": "https://www.nintendo.com/jp/character/pikmin/assets/img/book/img_friend_13_02.png",
+      "sourceSha256": "d7aae2d99eaf9c57056ef3ef053849e98dc2517a852539d083560809c016a37a",
+      "asset": "pikmin-art/fiery-blowhog.webp",
+      "assetSha256": "50bd407e0f9469dddaede6e0b2c1aa734ecaf6955ec63493aa5290ea00188276",
+      "credits": "© Nintendo"
+    },
+    {
+      "id": "pikmin-watery-blowhog",
+      "name": "ミズブタ",
+      "page": "https://www.nintendo.com/jp/character/pikmin/book/watery_blowhog.html",
+      "image": "https://www.nintendo.com/jp/character/pikmin/assets/img/book/img_friend_13_03.png",
+      "sourceSha256": "e928c089b6a06d2ff9b811fcf189100bece76dee65898c4f3236d860655d8b46",
+      "asset": "pikmin-art/watery-blowhog.webp",
+      "assetSha256": "17d65c2b546d932ffc5f3065e4da72a2165eebbabbff537bcb428604938a6026",
+      "credits": "© Nintendo"
+    },
+    {
+      "id": "pikmin-mitite",
+      "name": "タマゴムシ",
+      "page": "https://www.nintendo.com/jp/character/pikmin/book/mitite.html",
+      "image": "https://www.nintendo.com/jp/character/pikmin/assets/img/book/img_friend_23_01.png",
+      "sourceSha256": "db00a33ad5385483fa00d2f23cf555ab31700725e22c9094677f52fa36d82dc5",
+      "asset": "pikmin-art/mitite.webp",
+      "assetSha256": "d801e0e885220a0d1e7119a2390dc4c78ee175d4f78f7aacf78d1bf65d39dc4d",
+      "credits": "© Nintendo"
+    },
+    {
+      "id": "pikmin-burrowing-snagret",
+      "name": "ヘビガラス",
+      "page": "https://www.nintendo.com/jp/character/pikmin/book/burrowing_snagret.html",
+      "image": "https://www.nintendo.com/jp/character/pikmin/assets/img/book/img_friend_25_01.png",
+      "sourceSha256": "a16011ca0504d862c2527d6238791aca1a4a2c324408f50cd1740d0fa33532bc",
+      "asset": "pikmin-art/burrowing-snagret.webp",
+      "assetSha256": "5deef70ae82321a1d44dec48bab5d44311806cb539d6e895280e8d73c1e6391f",
+      "credits": "© Nintendo"
+    },
+    {
+      "id": "pikmin-downy-snagret",
+      "name": "ヒナガラス",
+      "page": "https://www.nintendo.com/jp/character/pikmin/book/downy_snagret.html",
+      "image": "https://www.nintendo.com/jp/character/pikmin/assets/img/book/img_friend_25_02.png",
+      "sourceSha256": "c009ff263e404f73a1021bef2929f28ba407e4d7a3bcfbbd11a9bac694765a20",
+      "asset": "pikmin-art/downy-snagret.webp",
+      "assetSha256": "834ec2f9623db49668676e717dea891fa7e3b238310b87b58aadd09297e59418",
+      "credits": "© Nintendo"
+    },
+    {
+      "id": "pikmin-creeping-chrysanthemum",
+      "name": "びっくり菊",
+      "page": "https://www.nintendo.com/jp/character/pikmin/book/creeping_chrysanthemum.html",
+      "image": "https://www.nintendo.com/jp/character/pikmin/assets/img/book/img_friend_27_01.png",
+      "sourceSha256": "e4748b8e8b4c5120b7e74546b174fc59e04d5e8ae8e3990b791fabdf11036b6f",
+      "asset": "pikmin-art/creeping-chrysanthemum.webp",
+      "assetSha256": "d87f4d4d2a761ec1cb6ef37304274f88b4877211b2b1cd00c865df8bde4a6d78",
+      "credits": "© Nintendo"
+    },
+    {
+      "id": "pikmin-gildemander",
+      "name": "タカラサンショウ",
+      "page": "https://www.nintendo.com/jp/character/pikmin/book/gildemander.html",
+      "image": "https://www.nintendo.com/jp/character/pikmin/assets/img/book/img_friend_28_01.png",
+      "sourceSha256": "0a26d6128a2b173afcd02fb499e1631d11b44a55b0700955fd8f1810e17e2f86",
+      "asset": "pikmin-art/gildemander.webp",
+      "assetSha256": "286a88b2293c0ac48c620a7face32ec9cf334e999510b460b257ebb7c2e67872",
+      "credits": "© Nintendo"
+    },
+    {
+      "id": "pikmin-gildemandwee",
+      "name": "ザコサンショウ",
+      "page": "https://www.nintendo.com/jp/character/pikmin/book/gildemandwee.html",
+      "image": "https://www.nintendo.com/jp/character/pikmin/assets/img/book/img_friend_28_02.png",
+      "sourceSha256": "0990bdf60f027f44d406b1ca000e400e2f2b182ff98c76b216b90bd2a30e7e3a",
+      "asset": "pikmin-art/gildemandwee.webp",
+      "assetSha256": "4111622c02826a3730b3fc2d82d530709bc1d58370389f10b367baafe56473e0",
+      "credits": "© Nintendo"
+    },
+    {
+      "id": "pikmin-male-sheargrub",
+      "name": "ウジンコ♂",
+      "page": "https://www.nintendo.com/jp/character/pikmin/book/male_sheargrub.html",
+      "image": "https://www.nintendo.com/jp/character/pikmin/assets/img/book/img_friend_29_02.png",
+      "sourceSha256": "29fa79193cdb549cf2ee32cb8a62530ad5534176df6effa8a6ac9ed798fe4487",
+      "asset": "pikmin-art/male-sheargrub.webp",
+      "assetSha256": "6b5e070e201fc6d1245ea266a1bc0a0b991b67ff878a443ae6998f7f54353e6e",
+      "credits": "© Nintendo"
+    },
+    {
+      "id": "pikmin-female-sheargrub",
+      "name": "ウジンコ♀",
+      "page": "https://www.nintendo.com/jp/character/pikmin/book/female_sheargrub.html",
+      "image": "https://www.nintendo.com/jp/character/pikmin/assets/img/book/img_friend_29_01.png",
+      "sourceSha256": "c6c9b192b71aaf06f491b91c7c2eb9ccb357dc40659ba89ca2f3cfbdccc0ba97",
+      "asset": "pikmin-art/female-sheargrub.webp",
+      "assetSha256": "3c4ef3f7b2dcd7c531eba8936e2461867abe4944ab1f48fc245799f396c376b8",
+      "credits": "© Nintendo"
+    },
+    {
+      "id": "pikmin-mama-sheargrub",
+      "name": "マザーウジンコ",
+      "page": "https://www.nintendo.com/jp/character/pikmin/book/mama_sheargrub.html",
+      "image": "https://www.nintendo.com/jp/character/pikmin/assets/img/book/img_friend_29_03.png",
+      "sourceSha256": "e3f91ff12d0e4e4bae3980052ccf4d5641815ec4e8e6af9ab8464007acf79790",
+      "asset": "pikmin-art/mama-sheargrub.webp",
+      "assetSha256": "42be6271f9d97334d7f98a0f7454c0b4248c34219e4dddac7b3b5b89e2faafbe",
+      "credits": "© Nintendo"
+    },
+    {
+      "id": "pikmin-sunsquish",
+      "name": "メダマモチ",
+      "page": "https://www.nintendo.com/jp/character/pikmin/book/sunsquish.html",
+      "image": "https://www.nintendo.com/jp/character/pikmin/assets/img/book/img_friend_30_01.png",
+      "sourceSha256": "551f302e2a72e373042e738e3a642dfa648657849aa00057f33d785ee75e153f",
+      "asset": "pikmin-art/sunsquish.webp",
+      "assetSha256": "5c829e03e47cbf8e4d88e3dbc6d5e114a7d83bc6d3ce383393c8426779ad456d",
+      "credits": "© Nintendo"
+    },
+    {
+      "id": "pikmin-freezecake",
+      "name": "ヒエオオバン",
+      "page": "https://www.nintendo.com/jp/character/pikmin/book/freezecake.html",
+      "image": "https://www.nintendo.com/jp/character/pikmin/assets/img/book/img_friend_34_01.png",
+      "sourceSha256": "f015b08ee51a5ac59a3f49679ea434195edb28163ccf8015f5b8eaebe6f99e7e",
+      "asset": "pikmin-art/freezecake.webp",
+      "assetSha256": "59b364fe4b58342ac6d313896136b54cea2c4bff8677f5d1576ae8978c181704",
+      "credits": "© Nintendo"
+    },
+    {
+      "id": "pikmin-waterwraith",
+      "name": "アメボウズ",
+      "page": "https://www.nintendo.com/jp/character/pikmin/book/waterwraith.html",
+      "image": "https://www.nintendo.com/jp/character/pikmin/assets/img/book/waterwraith/3/4.png",
+      "sourceSha256": "641e5c24941cb3e28b81d0caab84f32d228bc8c6f4ec9d01b556635b9f5d57f1",
+      "asset": "pikmin-art/waterwraith.webp",
+      "assetSha256": "c686a61126beb0c8117fcfc64431fcb84e16ca139b7d873ef00400b8742e6794",
+      "credits": "© Nintendo"
+    },
+    {
+      "id": "pikmin-smoky-progg",
+      "name": "ドドロ",
+      "page": "https://www.nintendo.com/jp/character/pikmin/book/smoky_progg.html",
+      "image": "https://www.nintendo.com/jp/character/pikmin/assets/img/book/img_friend_15_05.png",
+      "sourceSha256": "0325629d7a2e43cdd38c12ef027497e8c8edca0699ad60eb2f93ab45122f671a",
+      "asset": "pikmin-art/smoky-progg.webp",
+      "assetSha256": "341c9209092e3c921c9fc69db8e1f7c5842ec9993d71b755f715640c64a2ec11",
+      "credits": "© Nintendo"
+    },
+    {
+      "id": "pikmin-water-dumple",
+      "name": "ダンゴナマズ",
+      "page": "https://www.nintendo.com/jp/character/pikmin/book/water_dumple.html",
+      "image": "https://www.nintendo.com/jp/character/pikmin/assets/img/book/img_friend_02_07.png",
+      "sourceSha256": "05a705a47d7b0a2336a7a4ecc9f381d210222d0837fd419702696f29ef04367f",
+      "asset": "pikmin-art/water-dumple.webp",
+      "assetSha256": "4f0d6bedaf58cdebf0365687929dd850d84d53bf99bdba1664f7e62d8e528fea",
+      "credits": "© Nintendo"
+    },
+    {
+      "id": "pikmin-waddlepus",
+      "name": "アワダコ",
+      "page": "https://www.nintendo.com/jp/character/pikmin/book/waddlepus.html",
+      "image": "https://www.nintendo.com/jp/character/pikmin/assets/img/book/img_friend_10_01.png",
+      "sourceSha256": "658abe83e45abd0415949b8d87507bb7d65dce941484ff8712ace4176b8bd55f",
+      "asset": "pikmin-art/waddlepus.webp",
+      "assetSha256": "57c323a7493f9118f9ad68f590ead7653932c3a5a3e933abbccffa54beb7a71d",
+      "credits": "© Nintendo"
+    },
+    {
+      "id": "pikmin-peckish-aristocrab",
+      "name": "カニタマ",
+      "page": "https://www.nintendo.com/jp/character/pikmin/book/peckish_aristocrab.html",
+      "image": "https://www.nintendo.com/jp/character/pikmin/assets/img/book/img_friend_11_01.png",
+      "sourceSha256": "1b8052736ba792875078601b1a407c020b5aaf0f1baa8d4b526ecd6f7a6e4284",
+      "asset": "pikmin-art/peckish-aristocrab.webp",
+      "assetSha256": "9abdc48f6fbc5d21a9626dbd566d2396a98362b123eeb20557a6383d14c41e39",
+      "credits": "© Nintendo"
+    },
+    {
+      "id": "pikmin-yellow-wollyhop",
+      "name": "イモガエル",
+      "page": "https://www.nintendo.com/jp/character/pikmin/book/yellow_wollyhop.html",
+      "image": "https://www.nintendo.com/jp/character/pikmin/assets/img/book/img_friend_21_01.png",
+      "sourceSha256": "3c525190218848e758bc8ec841a76cafc9687c02eb921925e44e3053c09292d4",
+      "asset": "pikmin-art/yellow-wollyhop.webp",
+      "assetSha256": "cdd05f0c565cba7b1b3aba7f3d3470c6eb6abe943d41652ba4df7af920672fe3",
+      "credits": "© Nintendo"
+    },
+    {
+      "id": "pikmin-masterhop",
+      "name": "ヌシガエル",
+      "page": "https://www.nintendo.com/jp/character/pikmin/book/masterhop.html",
+      "image": "https://www.nintendo.com/jp/character/pikmin/assets/img/book/img_friend_21_02.png",
+      "sourceSha256": "b4d40c627d6b641dba7b64ff723150fc326865194f2be78da028e455c647b913",
+      "asset": "pikmin-art/masterhop.webp",
+      "assetSha256": "5ae07a144963f5e201569d543f50cb0497c34abe8f8b7a6a757c25a61acf848f",
+      "credits": "© Nintendo"
+    },
+    {
+      "id": "pikmin-puffy-blowhog",
+      "name": "フーセンドックリ",
+      "page": "https://www.nintendo.com/jp/character/pikmin/book/puffy_blowhog.html",
+      "image": "https://www.nintendo.com/jp/character/pikmin/assets/img/book/img_friend_13_01.png",
+      "sourceSha256": "74c97c2cec5c2c475e275a7c76107570da73ba49b764afb286dbbfaae3489765",
+      "asset": "pikmin-art/puffy-blowhog.webp",
+      "assetSha256": "5cbd333eb3fec00f8e0998accb02ca3a5b34177f47b18d1dd49f634f6a98815f",
+      "credits": "© Nintendo"
+    },
+    {
+      "id": "pikmin-swooping-snitchbug",
+      "name": "サライムシ",
+      "page": "https://www.nintendo.com/jp/character/pikmin/book/swooping_snitchbug.html",
+      "image": "https://www.nintendo.com/jp/character/pikmin/assets/img/book/img_friend_14_01.png",
+      "sourceSha256": "6c2877bdc38feb268bbd6ab1d379217279041cb11e48435678a72ba641df302f",
+      "asset": "pikmin-art/swooping-snitchbug.webp",
+      "assetSha256": "1a4a160ef303d12b6c76281571a12990585fc49630c84712ef0139b3f461a612",
+      "credits": "© Nintendo"
+    },
+    {
+      "id": "pikmin-lesser-spotted-jellyfloat",
+      "name": "コマンマン",
+      "page": "https://www.nintendo.com/jp/character/pikmin/book/lesser_spotted_jellyfloat.html",
+      "image": "https://www.nintendo.com/jp/character/pikmin/assets/img/book/img_friend_24_01.png",
+      "sourceSha256": "8457ca8bc9d32b12994b87a4bacc32463811046b474276d0bf37c0345dc6e0a0",
+      "asset": "pikmin-art/lesser-spotted-jellyfloat.webp",
+      "assetSha256": "0c5ba2e5931c53094ccb3bf166423f35abb6f69b12d5392455555be06b546f99",
+      "credits": "© Nintendo"
+    },
+    {
+      "id": "pikmin-greater-spotted-jellyfloat",
+      "name": "オオマンマン",
+      "page": "https://www.nintendo.com/jp/character/pikmin/book/greater_spotted_jellyfloat.html",
+      "image": "https://www.nintendo.com/jp/character/pikmin/assets/img/book/img_friend_24_02.png",
+      "sourceSha256": "7633bb6265b26aba29356672fb2f1f2210fd8d8674642027c89b597417daa756",
+      "asset": "pikmin-art/greater-spotted-jellyfloat.webp",
+      "assetSha256": "a8c3084c1e3af3f04fe31b087d4dfb3324568ebbfb1b0d242d2b44cce63bf361",
+      "credits": "© Nintendo"
+    },
+    {
+      "id": "pikmin-snowfake-fluttertail",
+      "name": "シラユキアゲハ",
+      "page": "https://www.nintendo.com/jp/character/pikmin/book/snowfake_fluttertail.html",
+      "image": "https://www.nintendo.com/jp/character/pikmin/assets/img/book/img_friend_35_01.png",
+      "sourceSha256": "c89ff396c3584deda9b0bb77e324ad81498539b4715a8aa444d16aa3c9ba2334",
+      "asset": "pikmin-art/snowfake-fluttertail.webp",
+      "assetSha256": "e8f32af7c32c41845007d21d3dd547f7d91518ece22ce094d4ae7d2c258349b7",
+      "credits": "© Nintendo"
+    }
+  ]
+}

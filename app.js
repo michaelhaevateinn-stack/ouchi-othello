@@ -143,7 +143,7 @@ function cardClicks(el,back){el.querySelectorAll('[data-card]').forEach(b=>b.onc
    }
  }
 })}
-const primary=['mario','poke','kirby','splat','forest'];
+const primary=['mario','poke','kirby','splat','forest','pikmin'];
 function renderDex(){
  const latest=recent.slice(0,6);
  $('recent-shelf').hidden=!latest.length;
