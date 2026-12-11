@@ -28,7 +28,7 @@ function renderNewBadge(){
 }
 function reward(series){const pool=remaining(series);const c=pool[Math.floor(Math.random()*pool.length)];if(!c)return null;collect(c.id);return c.id}
 function rewardOptions(selected='all'){
- const choices=[['all','おまかせ'],...Object.entries(SERIES).map(([k,v])=>[k,v[0]])];
+ const choices=[['all','おまかせ'],['fukashigi',SERIES.fukashigi[0]],...Object.entries(SERIES).filter(([k])=>k!=='fukashigi').map(([k,v])=>[k,v[0]])];
  return choices.map(([k,name])=>{const n=remaining(k).length;return '<option value="'+k+'" '+(selected===k?'selected ':'')+(n||k==='all'?'':'disabled')+'>'+name+(k==='all'?'':n?'（のこり '+n+'）':'（コンプリート）')+'</option>'}).join('');
 }
 function claimReward(){
@@ -129,9 +129,16 @@ function render(){
  renderNewBadge();if(screen==='collection')renderDex();
 }
 function show(which){screen=which;$('game').hidden=which!=='play';$('collection').hidden=which!=='collection';for(const [k,id] of [['play','play-tab'],['collection','collect-tab']]){$(id).classList.toggle('active',k===screen);$(id).setAttribute('aria-pressed',k===screen)}render()}
+function cardPicture(c){
+ if(c.series==='fukashigi'&&c.mystery){
+  // Crop the creature from the linked in-game book page; details keep the whole page.
+  return '<svg class="pic" viewBox="34 45 72 62" aria-hidden="true"><image width="240" height="134" href="'+c.img+'"/></svg>';
+ }
+ return '<img class="pic" loading="lazy" src="'+c.img+'" alt="">';
+}
 function cardHTML(c,revealed,showNew=false){
  const [name,a,t]=SERIES[c.series],isNew=revealed&&showNew&&newCards.has(c.id);
- return '<button class="card'+(revealed?(isNew?' is-new':''):' locked'+(targetCard===c.id?' targeted':''))+'" data-card="'+c.id+'" style="--accent:'+a+';--tint:'+t+'" '+(revealed?'':'aria-label="まだ あっていない カード"')+'><span class="rarity">'+name+'</span>'+(revealed?'<img class="pic" loading="lazy" src="'+c.img+'" alt="">':(c.mystery?'<span class="unknown" aria-hidden="true">?</span>':'<img class="pic silhouette'+(c.shadow?' custom':'')+'" loading="lazy" src="'+(c.shadow||c.img)+'" alt="">'))+(isNew?'<span class="card-new">NEW</span>':'')+'<span class="card-name">'+(revealed?c.name:targetCard===c.id?'★ ねらい中':'？？？')+'</span></button>';
+ return '<button class="card'+(revealed?(isNew?' is-new':''):' locked'+(targetCard===c.id?' targeted':''))+'" data-card="'+c.id+'" style="--accent:'+a+';--tint:'+t+'" '+(revealed?'':'aria-label="まだ あっていない カード"')+'><span class="rarity">'+name+'</span>'+(revealed?cardPicture(c):(c.mystery?'<span class="unknown" aria-hidden="true">?</span>':'<img class="pic silhouette'+(c.shadow?' custom':'')+'" loading="lazy" src="'+(c.shadow||c.img)+'" alt="">'))+(isNew?'<span class="card-new">NEW</span>':'')+'<span class="card-name">'+(revealed?c.name:targetCard===c.id?'★ ねらい中':'？？？')+'</span></button>';
 }
 function cardClicks(el,back){el.querySelectorAll('[data-card]').forEach(b=>b.onclick=()=>{
  const id=b.dataset.card;detail(card(id),back);
@@ -143,7 +150,7 @@ function cardClicks(el,back){el.querySelectorAll('[data-card]').forEach(b=>b.onc
    }
  }
 })}
-const primary=['mario','poke','kirby','splat','forest','pikmin','yoshi'];
+const primary=['mario','poke','kirby','splat','forest','pikmin','fukashigi'];
 function renderDex(){
  const latest=recent.slice(0,6);
  $('recent-shelf').hidden=!latest.length;
@@ -154,7 +161,7 @@ function renderDex(){
  $('series-nav').innerHTML='<div class="series-tabs">'+tabs.map(([k,n])=>'<button data-series="'+k+'" aria-pressed="'+(dexSeries===k)+'">'+n+'</button>').join('')+'</div>'+(other.length?'<label class="more-series"><span>もっとみる</span><select aria-label="ほかのシリーズ" id="other-series"><option value="all">ほかの シリーズ</option>'+other.map(([k,[n]])=>'<option value="'+k+'" '+(dexSeries===k?'selected':'')+'>'+n+'</option>').join('')+'</select></label>':'');
  $('series-nav').querySelectorAll('[data-series]').forEach(b=>b.onclick=()=>{dexSeries=b.dataset.series;renderDex();$('series-nav').querySelector('[data-series="'+dexSeries+'"]')?.focus()});
  if($('other-series'))$('other-series').onchange=e=>{dexSeries=e.target.value;renderDex();$('other-series')?.focus()};
- $('dex').innerHTML=Object.entries(SERIES).filter(([id])=>dexSeries==='all'||id===dexSeries).map(([id,[name,a]])=>{const list=CARDS.filter(c=>c.series===id);return list.length?'<div class="shelf" style="--accent:'+a+'"><h3>'+name+'　'+list.filter(c=>owned[c.id]).length+'/'+list.length+'</h3><div class="cards">'+list.map(c=>cardHTML(c,!!owned[c.id],true)).join('')+'</div></div>':''}).join('');
+ $('dex').innerHTML=Object.entries(SERIES).filter(([id])=>dexSeries==='all'||id===dexSeries).map(([id,[name,a]])=>{const list=CARDS.filter(c=>c.series===id);return list.length?'<div class="shelf" style="--accent:'+a+'"><h3>'+name+'　'+list.filter(c=>owned[c.id]).length+'/'+list.length+'</h3>'+(id==='fukashigi'?'<p class="eyebrow">生き物の名前は、このカード用のよび名だよ。</p>':'')+'<div class="cards">'+list.map(c=>cardHTML(c,!!owned[c.id],true)).join('')+'</div></div>':''}).join('');
  cardClicks($('dex'));
 }
 function dialog(html){$('modal-content').innerHTML=html;if(!modal.open)modal.showModal()}
@@ -166,7 +173,7 @@ function detail(c,back){
    $('pick-target').onclick=()=>{if(practicing())togglePractice();if(targetCard===c.id){targetCard=null}else{targetCard=c.id;rewardSeries=c.series}store();close();show('play')};
  }else{
    const [name,a,t]=SERIES[c.series];
-   dialog('<div style="--accent:'+a+';--tint:'+t+'"><span class="eyebrow">'+name+'</span><h2>'+c.name+'</h2><img class="detail-art" src="'+c.img+'" alt="'+c.name+'"><div class="detail-section">どんなキャラ？</div><p>'+c.about+'</p>'+(c.role?'<div class="detail-section">'+(c.series==='forest'&&c.id.startsWith('forest-v-')?'島での くらし':'ゲームでの 出番')+'</div><p>'+c.role+'</p>':'')+'<div class="detail-section">とうじょうソフト</div><p>'+c.game+'</p>'+(c.link?'<a class="detail-link" target="_blank" rel="noopener noreferrer" href="'+c.link+'">キャラの参考ページ</a>':'')+'</div><div class="dialog-actions"><button id="detail-back">'+(back?'けっかに もどる':'とじる')+'</button></div>');
+   dialog('<div style="--accent:'+a+';--tint:'+t+'"><span class="eyebrow">'+name+'</span><h2>'+c.name+'</h2><img class="detail-art" src="'+c.img+'" alt="'+c.name+'"><div class="detail-section">どんなキャラ？</div><p>'+c.about+'</p>'+(c.role?'<div class="detail-section">'+(c.series==='forest'&&c.id.startsWith('forest-v-')?'島での くらし':'ゲームでの 出番')+'</div><p>'+c.role+'</p>':'')+'<div class="detail-section">とうじょうソフト</div><p>'+c.game+'</p>'+(c.series==='fukashigi'&&c.credit?'<a class="detail-link" target="_blank" rel="noopener noreferrer" href="'+c.credit+'">絵の出典</a> ':'')+(c.link?'<a class="detail-link" target="_blank" rel="noopener noreferrer" href="'+c.link+'">キャラの参考ページ</a>':'')+'</div><div class="dialog-actions"><button id="detail-back">'+(back?'けっかに もどる':'とじる')+'</button></div>');
  }
  $('detail-back').onclick=back||close;
 }
