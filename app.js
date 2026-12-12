@@ -1,10 +1,11 @@
 'use strict';
 const E=Reversi,$=id=>document.getElementById(id),key='ouchi-othello-v1',saveVersion=2;
+const activeSeries=id=>id==='fukashigi'?'yoshi':typeof id==='string'&&Object.hasOwn(SERIES,id)?id:'all';
 let saved={};try{saved=JSON.parse(localStorage.getItem(key)||'{}')||{}}catch{}
 let owned=saved.owned&&typeof saved.owned==='object'?{...saved.owned}:{};
 if(!saved.version&&owned.kirby){if(owned.kirby>1)owned.kirby--;else delete owned.kirby;}
-let targetCard=CARDS.some(c=>c.id===saved.targetCard&&!owned[c.id])?saved.targetCard:null;
-let hint=saved.hint!==false,coach=saved.coach===true,localCoach=saved.localCoach!==false,screen='play',dexSeries='all',rewardSeries=(SERIES[saved.rewardSeries]?saved.rewardSeries:'all'),timer=0,animate=[],modal=$('modal');
+let targetCard=ACTIVE_CARDS.some(c=>c.id===saved.targetCard&&!owned[c.id])?saved.targetCard:null;
+let hint=saved.hint!==false,coach=saved.coach===true,localCoach=saved.localCoach!==false,screen='play',dexSeries='all',rewardSeries=activeSeries(saved.rewardSeries),timer=0,animate=[],modal=$('modal');
 function fresh(mode='solo',level=0){return {mode,level,b:E.initial(),turn:1,last:-1,pass:0,done:false,rewards:[],pendingRewards:0,history:[]}}
 let s=saved.game&&Array.isArray(saved.game.b)&&saved.game.b.length===64&&Array.isArray(saved.game.history)?saved.game:fresh();
 // Older saves only retain the last match's rewards, not the full acquisition history.
@@ -18,7 +19,7 @@ function color(p){return p===1?'くろ':'しろ'}
 function human(){return s.mode==='local'||s.turn===1}
 function coordinate(i){return 'ABCDEFGH'[i%8]+((i>>3)+1)}
 function card(id){return CARDS.find(c=>c.id===id)}
-function remaining(series='all'){return CARDS.filter(c=>!owned[c.id]&&(series==='all'||c.series===series))}
+function remaining(series='all'){return ACTIVE_CARDS.filter(c=>!owned[c.id]&&(series==='all'||c.series===series))}
 function collect(id){
  owned[id]=1;recent=[id,...recent.filter(other=>other!==id)];newCards.add(id);
 }
@@ -28,7 +29,7 @@ function renderNewBadge(){
 }
 function reward(series){const pool=remaining(series);const c=pool[Math.floor(Math.random()*pool.length)];if(!c)return null;collect(c.id);return c.id}
 function rewardOptions(selected='all'){
- const choices=[['all','おまかせ'],['fukashigi',SERIES.fukashigi[0]],...Object.entries(SERIES).filter(([k])=>k!=='fukashigi').map(([k,v])=>[k,v[0]])];
+ const choices=[['all','おまかせ'],...Object.entries(SERIES).map(([k,v])=>[k,v[0]])];
  return choices.map(([k,name])=>{const n=remaining(k).length;return '<option value="'+k+'" '+(selected===k?'selected ':'')+(n||k==='all'?'':'disabled')+'>'+name+(k==='all'?'':n?'（のこり '+n+'）':'（コンプリート）')+'</option>'}).join('');
 }
 function claimReward(){
@@ -125,12 +126,12 @@ function render(){
    if(x){if(!b.firstChild){const d=document.createElement('span');d.className=want;b.replaceChildren(d)}else b.firstChild.className=want}else if(b.firstChild)b.replaceChildren();
  });
  animate=[];
- const n=CARDS.filter(c=>owned[c.id]).length;$('nav-count').textContent=n+'/'+CARDS.length;$('dex-count').textContent=n+' / '+CARDS.length;
+ const n=ACTIVE_CARDS.filter(c=>owned[c.id]).length;$('nav-count').textContent=n+'/'+ACTIVE_CARDS.length;$('dex-count').textContent=n+' / '+ACTIVE_CARDS.length;
  renderNewBadge();if(screen==='collection')renderDex();
 }
 function show(which){screen=which;$('game').hidden=which!=='play';$('collection').hidden=which!=='collection';for(const [k,id] of [['play','play-tab'],['collection','collect-tab']]){$(id).classList.toggle('active',k===screen);$(id).setAttribute('aria-pressed',k===screen)}render()}
 function cardPicture(c){
- if(c.series==='fukashigi'&&c.mystery){
+ if(c.pack==='fukashigi'&&c.mystery){
   // Crop the creature from the linked in-game book page; details keep the whole page.
   return '<svg class="pic" viewBox="34 45 72 62" aria-hidden="true"><image width="240" height="134" href="'+c.img+'"/></svg>';
  }
@@ -150,18 +151,38 @@ function cardClicks(el,back){el.querySelectorAll('[data-card]').forEach(b=>b.onc
    }
  }
 })}
-const primary=['mario','poke','kirby','splat','forest','pikmin','fukashigi'];
+const primary=['mario','poke','kirby','splat','forest','pikmin','yoshi'];
+const shelfHeading=(label,list)=>'<h4>'+label+'　'+list.filter(c=>owned[c.id]).length+'/'+list.length+'</h4>';
+const tiles=list=>'<div class="cards">'+list.map(c=>cardHTML(c,!!owned[c.id],true)).join('')+'</div>';
+function deckTiles(id,list){
+ if(id==='yoshi'){
+   const book=list.filter(c=>c.pack==='fukashigi'),classic=list.filter(c=>c.pack==='classic-yoshi');
+   return shelfHeading('ヨッシーとフカシギの図鑑',book)+'<p class="eyebrow">生き物の名前は、このカード用の よび名だよ。</p>'+tiles(book)+shelfHeading('歴代ヨッシー',classic)+tiles(classic);
+ }
+ if(id==='kirby'){
+   return [['star','スターアライズ'],['discovery','ディスカバリー'],['past','ほかの カービィ作品']].map(([key,label])=>{
+     const picks=list.filter(c=>(c.featuredGame||'past')===key);return picks.length?shelfHeading(label,picks)+tiles(picks):'';
+   }).join('');
+ }
+ return tiles(list);
+}
+
 function renderDex(){
  const latest=recent.slice(0,6);
  $('recent-shelf').hidden=!latest.length;
  $('recent-cards').innerHTML=latest.map(id=>cardHTML(card(id),true,true)).join('');
  cardClicks($('recent-cards'));
  const tabs=[['all','すべて'],...primary.filter(k=>SERIES[k]).map(k=>[k,SERIES[k][3]||SERIES[k][0]])];
- const other=Object.entries(SERIES).filter(([k])=>!primary.includes(k)&&CARDS.some(c=>c.series===k));
+ const other=Object.entries(SERIES).filter(([k])=>!primary.includes(k)&&ACTIVE_CARDS.some(c=>c.series===k));
  $('series-nav').innerHTML='<div class="series-tabs">'+tabs.map(([k,n])=>'<button data-series="'+k+'" aria-pressed="'+(dexSeries===k)+'">'+n+'</button>').join('')+'</div>'+(other.length?'<label class="more-series"><span>もっとみる</span><select aria-label="ほかのシリーズ" id="other-series"><option value="all">ほかの シリーズ</option>'+other.map(([k,[n]])=>'<option value="'+k+'" '+(dexSeries===k?'selected':'')+'>'+n+'</option>').join('')+'</select></label>':'');
  $('series-nav').querySelectorAll('[data-series]').forEach(b=>b.onclick=()=>{dexSeries=b.dataset.series;renderDex();$('series-nav').querySelector('[data-series="'+dexSeries+'"]')?.focus()});
  if($('other-series'))$('other-series').onchange=e=>{dexSeries=e.target.value;renderDex();$('other-series')?.focus()};
- $('dex').innerHTML=Object.entries(SERIES).filter(([id])=>dexSeries==='all'||id===dexSeries).map(([id,[name,a]])=>{const list=CARDS.filter(c=>c.series===id);return list.length?'<div class="shelf" style="--accent:'+a+'"><h3>'+name+'　'+list.filter(c=>owned[c.id]).length+'/'+list.length+'</h3>'+(id==='fukashigi'?'<p class="eyebrow">生き物の名前は、このカード用のよび名だよ。</p>':'')+'<div class="cards">'+list.map(c=>cardHTML(c,!!owned[c.id],true)).join('')+'</div></div>':''}).join('');
+ const shop=Object.entries(SERIES).filter(([id])=>dexSeries==='all'||id===dexSeries).map(([id,[name,a]])=>{
+   const list=ACTIVE_CARDS.filter(c=>c.series===id);
+   return list.length?'<div class="shelf" style="--accent:'+a+'"><h3>'+name+'　'+list.filter(c=>owned[c.id]).length+'/'+list.length+'</h3>'+deckTiles(id,list)+'</div>':'';
+ }).join('');
+ const kept=CARDS.filter(c=>c.retired&&owned[c.id]&&(dexSeries==='all'||c.series===dexSeries));
+ $('dex').innerHTML=shop+(kept.length?'<div class="shelf" style="--accent:#6a536a"><h3>前のカード　'+kept.length+'枚</h3><p class="eyebrow">前に集めたカード。今の図鑑の枚数には 入らないよ。</p>'+tiles(kept)+'</div>':'');
  cardClicks($('dex'));
 }
 function dialog(html){$('modal-content').innerHTML=html;if(!modal.open)modal.showModal()}
@@ -173,12 +194,12 @@ function detail(c,back){
    $('pick-target').onclick=()=>{if(practicing())togglePractice();if(targetCard===c.id){targetCard=null}else{targetCard=c.id;rewardSeries=c.series}store();close();show('play')};
  }else{
    const [name,a,t]=SERIES[c.series];
-   dialog('<div style="--accent:'+a+';--tint:'+t+'"><span class="eyebrow">'+name+'</span><h2>'+c.name+'</h2><img class="detail-art" src="'+c.img+'" alt="'+c.name+'"><div class="detail-section">どんなキャラ？</div><p>'+c.about+'</p>'+(c.role?'<div class="detail-section">'+(c.series==='forest'&&c.id.startsWith('forest-v-')?'島での くらし':'ゲームでの 出番')+'</div><p>'+c.role+'</p>':'')+'<div class="detail-section">とうじょうソフト</div><p>'+c.game+'</p>'+(c.series==='fukashigi'&&c.credit?'<a class="detail-link" target="_blank" rel="noopener noreferrer" href="'+c.credit+'">絵の出典</a> ':'')+(c.link?'<a class="detail-link" target="_blank" rel="noopener noreferrer" href="'+c.link+'">キャラの参考ページ</a>':'')+'</div><div class="dialog-actions"><button id="detail-back">'+(back?'けっかに もどる':'とじる')+'</button></div>');
+   dialog('<div style="--accent:'+a+';--tint:'+t+'"><span class="eyebrow">'+name+'</span><h2>'+c.name+'</h2><img class="detail-art" src="'+c.img+'" alt="'+c.name+'"><div class="detail-section">どんなキャラ？</div><p>'+c.about+'</p>'+(c.role?'<div class="detail-section">'+(c.series==='forest'&&c.id.startsWith('forest-v-')?'島での くらし':'ゲームでの 出番')+'</div><p>'+c.role+'</p>':'')+'<div class="detail-section">とうじょうソフト</div><p>'+c.game+'</p>'+(c.credit?'<a class="detail-link" target="_blank" rel="noopener noreferrer" href="'+c.credit+'">絵の出典</a> ':'')+(c.link?'<a class="detail-link" target="_blank" rel="noopener noreferrer" href="'+c.link+'">キャラの参考ページ</a>':'')+'</div><div class="dialog-actions"><button id="detail-back">'+(back?'けっかに もどる':'とじる')+'</button></div>');
  }
  $('detail-back').onclick=back||close;
 }
 function showResult(){
- if(!s.done)return;const {black,white}=E.count(s.b);
+ if(!s.done)return;s.pendingRewards=Math.min(s.pendingRewards||0,remaining().length);const {black,white}=E.count(s.b);
  dialog('<span class="eyebrow">たいせん おしまい</span><h2>'+outcome()+'</h2><p>くろ <b>'+black+'</b> まい　しろ <b>'+white+'</b> まい</p>'+((s.rewards||[]).length?'<div class="prize-title">カード '+s.rewards.length+'まい ゲット！</div>':'')+'<div class="prizes">'+(s.rewards||[]).filter(id=>card(id)).map(id=>cardHTML(card(id),true)).join('')+'</div>'+(s.pendingRewards?'<div class="bonus"><label for="bonus-series">のこり '+s.pendingRewards+'まいの シリーズを えらぼう</label><div><select id="bonus-series">'+rewardOptions()+'</select><button class="primary" id="bonus-claim">もらう</button></div></div>':practicing()?'<p>おためしモードでは カードは もらえないよ。</p>':!s.rewards.length&&!remaining().length?'<p>ずかん コンプリート！</p>':'')+'<div class="dialog-actions"><button id="result-close">とじる</button><button id="result-dex">ずかん</button>'+(s.pendingRewards?'':'<button class="primary" id="again">もういっかい</button>')+'</div>');
  cardClicks($('modal-content'),showResult);$('result-close').onclick=close;$('result-dex').onclick=()=>{close();show('collection')};if($('again'))$('again').onclick=()=>{close();reset()};if($('bonus-claim'))$('bonus-claim').onclick=claimReward;
 }
@@ -245,8 +266,8 @@ function transferDecode(raw){
  const ids=v=>[...new Set(Array.isArray(v)?v:[])].filter(id=>typeof id==='string'&&Object.hasOwn(imported,id));
  const kept=x=>({b:x.b,turn:x.turn,last:x.last,pass:x.pass});
  return {version:saveVersion,owned:imported,recent:ids(a.recent),newCards:ids(a.newCards),hint:a.hint!==false,
-  coach:a.coach===true,localCoach:a.localCoach!==false,rewardSeries:Object.hasOwn(SERIES,a.rewardSeries)?a.rewardSeries:'all',
-  targetCard:typeof a.targetCard==='string'&&card(a.targetCard)?a.targetCard:null,
+  coach:a.coach===true,localCoach:a.localCoach!==false,rewardSeries:activeSeries(a.rewardSeries),
+  targetCard:typeof a.targetCard==='string'&&ACTIVE_CARDS.some(c=>c.id===a.targetCard)?a.targetCard:null,
   game:{...kept(g),mode:g.mode,level:g.level,done:g.done,history:g.history.map(kept),rewards:ids(g.rewards),pendingRewards:g.done?g.pendingRewards:0}};
 }
 function transferHasMatch(g){return g.done||g.history.length>0||g.last>=0;}

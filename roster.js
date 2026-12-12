@@ -378,7 +378,30 @@ for(const card of globalThis.OTHELLO_FUKASHIGI??[]){
   CARDS.push({...card});knownCardIds.add(card.id);
  }
 }
+// Keep every prior ID for saves and transfers, but don't draw cards outside this edition's lineup.
+const fukashigiLineup=new Set(('fukashigi yoshi egg dayzee bee puff crow bubble-frog tag peck cloud umbrella thudd snail urchin fisher puffer board water hula chestnut shy melon-bug mouser boar trail-snail spider slug glider goonie bird-family jelly mimic rollbug gobbobble').split(' ').map(k=>'fukashigi-'+k));
+const yoshiLineup=new Set(('crafted-yoshi red yellow light-blue pink helicopter mole-tank train woolly poochy poochy-pups raven raphael baby-bowser').split(' ').map(k=>'yoshi-'+k));
+const classicKirby=new Set(('kirby dee dedede kawa rick goo wdo fighter-27 kirby-bandana kirby-knuckle kirby-magolor kirby-susie kirby-rocky kirby-marx kirby-daroach kirby-taranza kirby-coo kirby-kine kirby-blade kirby-poppy kirby-chilly kirby-leo kirby-kibble kirby-gym whispy kirby-extra-kracko').split(' '));
+const discoveryCore=new Set(['kirby','dee','dedede','fighter-27','kirby-bandana']);
 for(const c of CARDS){
+ if(c.series==='fukashigi'){
+   c.pack='fukashigi';c.series='yoshi';c.retired=!fukashigiLineup.has(c.id);
+ }else if(c.series==='yoshi'||c.id==='fighter-05'){
+   c.pack='classic-yoshi';c.series='yoshi';c.retired=c.id!=='fighter-05'&&!yoshiLineup.has(c.id);
+ }else if(c.series==='kirby'){
+   c.retired=!classicKirby.has(c.id);
+   if(!c.retired&&discoveryCore.has(c.id)){c.featuredGame='discovery';if(!c.game.includes('ディスカバリー'))c.game+=' / 星のカービィ ディスカバリー';}
+   else if(!c.retired&&!['whispy','kirby-extra-kracko'].includes(c.id)){
+    c.featuredGame='star';
+    if(!c.game.includes('スターアライズ'))c.game+=' / 星のカービィ スターアライズ';
+   }
+ }
  c.img=globalThis.OTHELLO_ART[c.img]||c.img;
  if(c.shadow)c.shadow=globalThis.OTHELLO_ART[c.shadow]||c.shadow;
 }
+for(const c of globalThis.OTHELLO_KIRBY_FOCUS??[]){
+ if(c.series==='kirby'&&!knownCardIds.has(c.id)){CARDS.push({...c});knownCardIds.add(c.id);}
+}
+delete SERIES.fukashigi;
+SERIES.yoshi=['ヨッシー','#23724e','#e0f4c9','ヨッシー'];
+const ACTIVE_CARDS=CARDS.filter(c=>!c.retired);
