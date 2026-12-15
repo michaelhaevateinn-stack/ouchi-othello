@@ -140,7 +140,7 @@ const photoCrop = c => {
   const boxes={
    'trail-snail':'37 59 67 45',net:'35 53 70 48',goonie:'38 51 67 49','bird-family':'44 56 58 48',
    fish:'41 52 65 49',band:'39 53 67 48',mimic:'42 53 62 47',rollbug:'36 57 71 44',
-   longworm:'34 48 72 53',stickkygoo:'42 39 59 59',dirtfish:'43 47 60 53',
+   longworm:'34 48 72 53',stickygoo:'42 39 59 59',dirtfish:'43 47 60 53',
    billeau:'37 52 67 50',boneburrow:'35 56 73 47',piranha:'40 51 63 55',seed:'33 58 75 43',
    'water-spout':'39 45 67 57',leaf:'35 49 70 53',spintop:'39 55 66 47',gobbobble:'37 52 70 48'
   };
