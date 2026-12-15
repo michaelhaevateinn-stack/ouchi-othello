@@ -35,10 +35,14 @@
    queued=false;
    const add=missing(collectLocal(),remote,known);
    if(!add.length)return;
+   update('カードを ほぞん中…');
    syncing=true;const version=epoch; const {db}=components;
    try{
     await db.setDoc(docRef,{cards:db.arrayUnion(...add)},{merge:true});
-    if(epoch===version)remote=newIds(remote,add,known);
+    if(epoch===version){
+     remote=newIds(remote,add,known);
+     if(!missing(collectLocal(),remote,known).length)update('ずかんを 同期中・ほぞん済み');
+    }
    }catch(e){
     if(epoch===version){update('同期できなかったよ。この端末のカードは そのまま。');return;}
    }finally{if(epoch===version)syncing=false;}
@@ -53,10 +57,13 @@
    docRef=db.doc(store,'othelloCollections',user.uid);
    unlisten=db.onSnapshot(docRef,{includeMetadataChanges:true},snap=>{
     if(epoch!==v)return;
+    if(snap.metadata.hasPendingWrites)return; // An optimistic local echo is not a server acknowledgement.
     remote=ids(snap.data()?.cards,known);
     mergeLocal(remote);
     if(snap.metadata.fromCache){update('オフライン。この端末では ほぞん中');return;}
-    connected=true;update('ずかんを 同期中');changed();
+    connected=true;
+    if(!missing(collectLocal(),remote,known).length)update('ずかんを 同期中・ほぞん済み');
+    changed();
    },()=>{if(epoch===v){stop();update('同期できなかったよ。この端末のカードは そのまま。');}});
   }
   function watchAuth(){if(!unwatch)unwatch=components.auth.onAuthStateChanged(components.login,watch);}
