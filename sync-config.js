@@ -1,0 +1,1 @@
+window.OuchiFirebaseConfig={"apiKey":"AIzaSyBYSHT5hLncOgdDpCeUdhH92oP36zTIJZA","authDomain":"ouchi-othello-sync.firebaseapp.com","projectId":"ouchi-othello-sync","appId":"1:463473147578:web:023733fe61c0c46bc38c83"};

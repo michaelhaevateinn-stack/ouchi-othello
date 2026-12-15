@@ -1,5 +1,6 @@
 'use strict';
 const E=Reversi,$=id=>document.getElementById(id),key='ouchi-othello-v1',saveVersion=2;
+let cloudSync=null;
 const activeSeries=id=>id==='fukashigi'?'yoshi':typeof id==='string'&&Object.hasOwn(SERIES,id)?id:'all';
 let saved={};try{saved=JSON.parse(localStorage.getItem(key)||'{}')||{}}catch{}
 let owned=saved.owned&&typeof saved.owned==='object'?{...saved.owned}:{};
@@ -14,7 +15,7 @@ let recent=ownedIds(saved.recent??(Array.isArray(s.rewards)?s.rewards.slice().re
 let newCards=new Set(ownedIds(saved.newCards??recent));
 let normalGame=null,practiceGame=null,normalOptions=null;
 const practicing=()=>normalGame!==null;
-function store(){if(practicing())return;try{localStorage.setItem(key,JSON.stringify({version:saveVersion,owned,recent,newCards:[...newCards],hint,coach,localCoach,rewardSeries,targetCard,game:s}))}catch{}}
+function store(){if(practicing())return;try{localStorage.setItem(key,JSON.stringify({version:saveVersion,owned,recent,newCards:[...newCards],hint,coach,localCoach,rewardSeries,targetCard,game:s}));cloudSync?.changed()}catch{}}
 function color(p){return p===1?'くろ':'しろ'}
 function human(){return s.mode==='local'||s.turn===1}
 function coordinate(i){return 'ABCDEFGH'[i%8]+((i>>3)+1)}
@@ -208,7 +209,7 @@ function togglePractice(){
  clearTimeout(timer);animate=[];
  if(practicing()){
    practiceGame=s;s=normalGame;normalGame=null;
-   ({hint,coach,localCoach}=normalOptions);normalOptions=null;
+   ({hint,coach,localCoach}=normalOptions);normalOptions=null;cloudSync?.afterPractice();
  }else{
    normalOptions={hint,coach,localCoach};normalGame=s;s=practiceGame||fresh(s.mode,s.level);
  }
@@ -220,7 +221,7 @@ function resetAll(){
  try{localStorage.removeItem(key)}catch{
    const msg=$('reset-error');msg.textContent='このブラウザでは セーブを 消せなかったよ。';return;
  }
- clearTimeout(timer);saved={};normalGame=null;practiceGame=null;normalOptions=null;
+ void cloudSync?.disable();clearTimeout(timer);saved={};normalGame=null;practiceGame=null;normalOptions=null;
  owned={};recent=[];newCards.clear();targetCard=null;rewardSeries='all';hint=true;coach=false;localCoach=true;dexSeries='all';
  animate=[];s=fresh();close();show('play');
 }
@@ -309,12 +310,39 @@ function transferMenu(){
   ({hint,coach,localCoach,rewardSeries,targetCard}=next);
   s=next.game;practiceGame=null;animate=[];adviceCache=null;
   clear();field.value='';status.textContent='ひきつぎできたよ。カード '+Object.keys(owned).length+'まい。';
-  render();scheduleCpu();
+  render();scheduleCpu();cloudSync?.changed();
  };
 }
+function cloudMenu(){
+ if(!cloudSync)return;
+ dialog('<h2>ずかんを 同期</h2><p>２台で 同じGoogleアカウントを つかうと、カードが ひとつの ずかんに まとまるよ。たいせんの つづきは この端末だけ。</p><p id="cloud-status" role="status"></p><div class="dialog-actions"><button class="primary" id="cloud-on">Googleで 同期を はじめる</button><button id="cloud-off">この端末の 同期を やめる</button><button id="cloud-close">とじる</button></div>');
+ $('cloud-status').textContent=cloudSync.status();
+ const cloudOn=$('cloud-on');
+ cloudOn.hidden=cloudSync.active();
+ cloudOn.disabled=true;
+ cloudSync.prepare().then(ready=>{if(cloudOn.isConnected)cloudOn.disabled=!ready;});
+ $('cloud-off').hidden=!cloudSync.active();
+ $('cloud-on').onclick=async()=>{await cloudSync.enable();if($('cloud-on')){$('cloud-on').hidden=cloudSync.active();$('cloud-off').hidden=!cloudSync.active();}};
+ $('cloud-off').onclick=async()=>{await cloudSync.disable();if($('cloud-on')){$('cloud-on').hidden=false;$('cloud-off').hidden=true;}};
+ $('cloud-close').onclick=close;
+}
+function applyCloudCards(ids){
+ if(practicing())return;
+ const add=ids.filter(id=>!Object.hasOwn(owned,id)&&card(id));
+ if(!add.length)return;
+ try{
+  const next={...owned};for(const id of add)next[id]=1;
+  const nextRecent=[...new Set([...add,...recent])],nextNew=new Set([...newCards,...add]);
+  const nextTarget=next[targetCard]?null:targetCard;
+  localStorage.setItem(key,JSON.stringify({...transferCurrent(),owned:next,recent:nextRecent,newCards:[...nextNew],targetCard:nextTarget}));
+  owned=next;recent=nextRecent;newCards=nextNew;targetCard=nextTarget;render();
+ }catch{}
+}
+cloudSync=window.OuchiCollectionSync?.connect({collectLocal:()=>Object.keys(owned).filter(id=>owned[id]&&card(id)),known:id=>!!card(id),mergeLocal:applyCloudCards})||null;
 $('settings').onclick=()=>{
  dialog('<h2>せってい</h2><p>おうちオセロ '+$('version').textContent+'</p><p>ホーム画面で つづけるときは、ひきつぎを えらんでね。</p><div class="dialog-actions"><button class="primary" id="settings-transfer">セーブの ひきつぎ</button><button id="settings-close">とじる</button><button class="danger" id="settings-reset">セーブを リセット</button></div>');
  $('settings-close').onclick=close;$('settings-transfer').onclick=transferMenu;$('settings-reset').onclick=resetGate;
+ if(cloudSync){const b=document.createElement('button');b.type='button';b.className='primary';b.textContent='ずかんを 同期';b.onclick=cloudMenu;$('settings-transfer').before(b);}
 };
 // Any other open tab on this URL drops its old in-memory game after a full reset.
 window.addEventListener('storage',e=>{if(e.key===key&&e.newValue===null){clearTimeout(timer);location.reload();}});
