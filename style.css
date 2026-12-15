@@ -29,3 +29,8 @@
 .card-new,.nav-new{background:#963e1c!important;color:#fff!important;border-radius:6px;padding:2px 5px;font-size:.67rem;font-weight:900;line-height:1.2}
 .card-new{position:absolute;top:23px;left:4px;z-index:1}
 .nav-new:not([hidden]){display:inline-block;vertical-align:middle}
+
+/* Character-first detail artwork; reserve space so portrait variants don't jump. */
+.portrait-stage{background:var(--tint);border-radius:12px;margin-top:8px;display:grid;place-items:center;overflow:hidden;padding:8px}
+.portrait-stage .detail-photo{display:block;width:100%;height:clamp(140px,26svh,225px);object-fit:contain}
+@media(max-height:650px){.portrait-stage .detail-photo{height:clamp(108px,24svh,150px)}}

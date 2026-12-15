@@ -131,12 +131,35 @@ function render(){
  renderNewBadge();if(screen==='collection')renderDex();
 }
 function show(which){screen=which;$('game').hidden=which!=='play';$('collection').hidden=which!=='collection';for(const [k,id] of [['play','play-tab'],['collection','collect-tab']]){$(id).classList.toggle('active',k===screen);$(id).setAttribute('aria-pressed',k===screen)}render()}
+// Show the art, not the photographed reference page or its printed copy.
+const photoCrop = c => {
+ if(c.id==='fukashigi-jelly')return {view:'37 63 70 41',w:240,h:133,
+  outline:'M41 83 C40 78 42 77 49 76 L55 75 C58 73 58 70 62 69 C64 65 67 65 70 67 C73 65 78 66 80 70 C83 72 85 74 91 76 C99 77 103 79 103 85 L103 94 C103 98 98 100 92 100 L49 100 C43 99 39 97 39 93 Z'};
+ if(/^splat-coop-0[1-4]$/.test(c.id))return {view:'16 18 265 143',w:300,h:292};
+ if(/^splat-\d{2}$/.test(c.id))return {view:'16 16 215 217',w:249,h:300};
+ return null;
+};
+let pictureSerial=0;
+function portraitSvg(c, cls, accessible=false){
+ const crop=photoCrop(c);
+ if(!crop)return '';
+ const attrs=accessible?' role="img" aria-label="'+c.name+'"':' aria-hidden="true"';
+ const id='photo-clip-'+(++pictureSerial);
+ return '<svg class="'+cls+'" viewBox="'+crop.view+'"'+attrs+' xmlns="http://www.w3.org/2000/svg">'+
+  (crop.outline?'<defs><clipPath id="'+id+'"><path d="'+crop.outline+'"/></clipPath></defs>':'')+
+  '<image width="'+crop.w+'" height="'+crop.h+'" href="'+c.img+'"'+(crop.outline?' clip-path="url(#'+id+')"':'')+'/></svg>';
+}
 function cardPicture(c){
+ const photo=portraitSvg(c,'pic');
+ if(photo)return photo;
  if(c.pack==='fukashigi'&&c.mystery){
-  // Crop the creature from the linked in-game book page; details keep the whole page.
   return '<svg class="pic" viewBox="34 45 72 62" aria-hidden="true"><image width="240" height="134" href="'+c.img+'"/></svg>';
  }
  return '<img class="pic" loading="lazy" src="'+c.img+'" alt="">';
+}
+function detailPicture(c){
+ const art=portraitSvg(c,'detail-photo',true);
+ return '<div class="portrait-stage">'+(art||'<img class="detail-photo" src="'+c.img+'" alt="'+c.name+'">')+'</div>';
 }
 function cardHTML(c,revealed,showNew=false){
  const [name,a,t]=SERIES[c.series],isNew=revealed&&showNew&&newCards.has(c.id);
@@ -195,7 +218,7 @@ function detail(c,back){
    $('pick-target').onclick=()=>{if(practicing())togglePractice();if(targetCard===c.id){targetCard=null}else{targetCard=c.id;rewardSeries=c.series}store();close();show('play')};
  }else{
    const [name,a,t]=SERIES[c.series];
-   dialog('<div style="--accent:'+a+';--tint:'+t+'"><span class="eyebrow">'+name+'</span><h2>'+c.name+'</h2><img class="detail-art" src="'+c.img+'" alt="'+c.name+'"><div class="detail-section">どんなキャラ？</div><p>'+c.about+'</p>'+(c.role?'<div class="detail-section">'+(c.series==='forest'&&c.id.startsWith('forest-v-')?'島での くらし':'ゲームでの 出番')+'</div><p>'+c.role+'</p>':'')+'<div class="detail-section">とうじょうソフト</div><p>'+c.game+'</p>'+(c.credit?'<a class="detail-link" target="_blank" rel="noopener noreferrer" href="'+c.credit+'">絵の出典</a> ':'')+(c.link?'<a class="detail-link" target="_blank" rel="noopener noreferrer" href="'+c.link+'">キャラの参考ページ</a>':'')+'</div><div class="dialog-actions"><button id="detail-back">'+(back?'けっかに もどる':'とじる')+'</button></div>');
+   dialog('<div style="--accent:'+a+';--tint:'+t+'"><span class="eyebrow">'+name+'</span><h2>'+c.name+'</h2>'+detailPicture(c)+'<div class="detail-section">どんなキャラ？</div><p>'+c.about+'</p>'+(c.role?'<div class="detail-section">'+(c.series==='forest'&&c.id.startsWith('forest-v-')?'島での くらし':'ゲームでの 出番')+'</div><p>'+c.role+'</p>':'')+'<div class="detail-section">とうじょうソフト</div><p>'+c.game+'</p>'+(c.credit?'<a class="detail-link" target="_blank" rel="noopener noreferrer" href="'+c.credit+'">絵の出典</a> ':'')+(c.link?'<a class="detail-link" target="_blank" rel="noopener noreferrer" href="'+c.link+'">キャラの参考ページ</a>':'')+'</div><div class="dialog-actions"><button id="detail-back">'+(back?'けっかに もどる':'とじる')+'</button></div>');
  }
  $('detail-back').onclick=back||close;
 }
