@@ -34,3 +34,10 @@
 .portrait-stage{background:var(--tint);border-radius:12px;margin-top:8px;display:grid;place-items:center;overflow:hidden;padding:8px}
 .portrait-stage .detail-photo{display:block;width:100%;height:clamp(140px,26svh,225px);object-fit:contain}
 @media(max-height:650px){.portrait-stage .detail-photo{height:clamp(108px,24svh,150px)}}
+
+/* Long collections need navigation without scrolling back through the cards. */
+body.on-dex{padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))}
+.dex-shortcuts{position:fixed;z-index:10;left:50%;transform:translateX(-50%);bottom:max(10px,env(safe-area-inset-bottom,0px));display:flex;gap:6px;width:max-content;max-width:calc(100% - 16px);border:1px solid #789684;padding:5px;border-radius:16px;background:#f8fbf1;box-shadow:0 4px 20px #102e2855}
+.dex-shortcuts button{min-height:44px;padding:6px 11px;font-size:clamp(.72rem,3.4vw,.91rem);font-weight:800;white-space:nowrap;border-radius:11px;touch-action:manipulation}
+.dex-shortcuts #dex-play{background:#245344;color:#fff}
+.dex-shortcuts #dex-top{background:#e1edda;color:#173e31}

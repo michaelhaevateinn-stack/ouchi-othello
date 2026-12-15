@@ -130,11 +130,23 @@ function render(){
  const n=ACTIVE_CARDS.filter(c=>owned[c.id]).length;$('nav-count').textContent=n+'/'+ACTIVE_CARDS.length;$('dex-count').textContent=n+' / '+ACTIVE_CARDS.length;
  renderNewBadge();if(screen==='collection')renderDex();
 }
-function show(which){screen=which;$('game').hidden=which!=='play';$('collection').hidden=which!=='collection';for(const [k,id] of [['play','play-tab'],['collection','collect-tab']]){$(id).classList.toggle('active',k===screen);$(id).setAttribute('aria-pressed',k===screen)}render()}
+function show(which){screen=which;$('dex-shortcuts').hidden=which!=='collection';document.body.classList.toggle('on-dex',which==='collection');$('game').hidden=which!=='play';$('collection').hidden=which!=='collection';for(const [k,id] of [['play','play-tab'],['collection','collect-tab']]){$(id).classList.toggle('active',k===screen);$(id).setAttribute('aria-pressed',k===screen)}render()}
 // Show the art, not the photographed reference page or its printed copy.
 const photoCrop = c => {
+ if(c.id==='dkb-snake-form')return {view:'20 112 670 577',w:1280,h:720};
  if(c.id==='fukashigi-jelly')return {view:'37 63 70 41',w:240,h:133,
   outline:'M41 83 C40 78 42 77 49 76 L55 75 C58 73 58 70 62 69 C64 65 67 65 70 67 C73 65 78 66 80 70 C83 72 85 74 91 76 C99 77 103 79 103 85 L103 94 C103 98 98 100 92 100 L49 100 C43 99 39 97 39 93 Z'};
+ if(c.pack==='fukashigi'&&c.mystery){
+  const boxes={
+   'trail-snail':'37 59 67 45',net:'35 53 70 48',goonie:'38 51 67 49','bird-family':'44 56 58 48',
+   fish:'41 52 65 49',band:'39 53 67 48',mimic:'42 53 62 47',rollbug:'36 57 71 44',
+   longworm:'34 48 72 53',stickkygoo:'42 39 59 59',dirtfish:'43 47 60 53',
+   billeau:'37 52 67 50',boneburrow:'35 56 73 47',piranha:'40 51 63 55',seed:'33 58 75 43',
+   'water-spout':'39 45 67 57',leaf:'35 49 70 53',spintop:'39 55 66 47',gobbobble:'37 52 70 48'
+  };
+  const view=boxes[c.id.slice('fukashigi-'.length)];
+  if(view)return {view,w:240,h:134};
+ }
  if(/^splat-coop-0[1-4]$/.test(c.id))return {view:'16 18 265 143',w:300,h:292};
  if(/^splat-\d{2}$/.test(c.id))return {view:'16 16 215 217',w:249,h:300};
  return null;
@@ -370,6 +382,16 @@ $('settings').onclick=()=>{
 // Any other open tab on this URL drops its old in-memory game after a full reset.
 window.addEventListener('storage',e=>{if(e.key===key&&e.newValue===null){clearTimeout(timer);location.reload();}});
 $('solo').onclick=()=>change('solo',s.level);$('local').onclick=()=>change('local',s.level);$('level').onchange=e=>change('solo',Number(e.target.value));
+$('dex-play').onclick=()=>{
+ show('play');
+ window.scrollTo({top:0,behavior:'instant'});
+ $('play-tab').focus({preventScroll:true});
+};
+$('dex-top').onclick=()=>{
+ $('collect-tab').focus({preventScroll:true});
+ document.querySelector('.top').scrollIntoView({block:'start',behavior:'instant'});
+ requestAnimationFrame(()=>window.scrollTo(0,0));
+};
 $('play-tab').onclick=()=>show('play');$('collect-tab').onclick=()=>show('collection');$('undo').onclick=undo;$('result').onclick=showResult;
 $('restart').onclick=()=>{if(s.done||!s.history.length){reset();return}dialog('<h2>はじめから やりなおす？</h2><p>いまの たいせんは リセットされるよ。ずかんは そのまま。</p><div class="dialog-actions"><button id="continue">つづける</button><button class="primary" id="try-again">やりなおす</button></div>');$('continue').onclick=close;$('try-again').onclick=()=>{close();reset()}};
 $('clear-target').onclick=()=>{targetCard=null;store();render()};$('reward-series').onchange=e=>{rewardSeries=e.target.value;if(targetCard&&card(targetCard).series!==rewardSeries)targetCard=null;store();render()};$('hint').onchange=e=>{hint=e.target.checked;store();render()};$('coach').onchange=e=>{if(s.mode==='local')localCoach=e.target.checked;else coach=e.target.checked;store();render()};
